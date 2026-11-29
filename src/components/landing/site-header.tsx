@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 import { BrandLogo } from "@/components/brand-logo";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { AccountMenu } from "@/components/customer/account-menu";
 
 const LINKS = [
@@ -30,6 +31,7 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
+          <LanguageSwitcher />
           <AccountMenu />
           <Link href="/create" className={cn(buttonVariants({ size: "sm" }), "rounded-full px-4")}>
             {t("cta")}

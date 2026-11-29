@@ -2,6 +2,7 @@
   "common": {
     "appName": "Cerita Lagu",
     "homeAria": "Cerita Lagu — home",
+    "languageLabel": "Language",
     "languages": {
       "id": "Bahasa Indonesia",
       "en": "English"
