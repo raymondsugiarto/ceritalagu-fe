@@ -50,6 +50,10 @@
     "job": "Creating Your Song",
     "song": "Your Song",
     "login": "Sign in",
+    "affiliate": {
+      "title": "Affiliate Program",
+      "description": "Share your Cerita Lagu code: buyers get a discount, you earn a commission on every paid song."
+    },
     "contact": {
       "title": "Contact Us",
       "description": "Send questions, feedback, or order issues to the Cerita Lagu team."
@@ -644,6 +648,93 @@
       "sendUnavailable": "We couldn’t send the code yet. Please try again shortly."
     }
   },
+  "affiliate": {
+    "eyebrow": "Affiliate",
+    "title": "Invite friends, <highlight>earn commission</highlight>",
+    "intro": "Sign up, get your own code and share it. Buyers get a discount, and you earn a percentage of every song paid with your code.",
+    "how1": "Sign up and add a bank account for payouts.",
+    "how2": "We review it, then your code goes live.",
+    "how3": "Commissions are transferred manually to your account.",
+    "loading": "Loading…",
+    "loadFailed": "We couldn't load your affiliate data. Please try again shortly.",
+    "retry": "Try again",
+    "signedOut": {
+      "title": "Sign in to get started",
+      "body": "Sign in with your Cerita Lagu account to register or open your affiliate dashboard.",
+      "cta": "Sign in"
+    },
+    "closed": "Affiliate registration is closed for now. Please check back later.",
+    "register": {
+      "title": "Become an affiliate",
+      "body": "All fields are required except where you promote.",
+      "rejectedTitle": "Your earlier application was not approved",
+      "rejectedBody": "You can apply again with updated details.",
+      "code": "Code you want",
+      "codeHint": "3 to 30 letters, numbers, hyphens (-) or underscores (_).",
+      "codePlaceholder": "RINA",
+      "channel": "Where you will promote (optional)",
+      "channelPlaceholder": "e.g. Instagram @rina",
+      "bankTitle": "Payout account",
+      "bankName": "Bank name",
+      "bankNamePlaceholder": "e.g. BCA",
+      "holder": "Account holder name",
+      "number": "Account number",
+      "numberHint": "Digits only. Stored securely and only shown partly.",
+      "submit": "Submit application",
+      "submitting": "Submitting…",
+      "failed": "We couldn't submit your application. Please try again."
+    },
+    "validation": {
+      "codeFormat": "Use 3 to 30 letters, numbers, hyphens (-) or underscores (_).",
+      "bankNameRequired": "Bank name is required.",
+      "holderRequired": "Account holder name is required.",
+      "numberDigits": "Account number must be 5 to 20 digits."
+    },
+    "pending": {
+      "title": "Your application is under review",
+      "body": "We will activate the code {code} once your application is approved."
+    },
+    "suspended": {
+      "title": "Your affiliate account is deactivated",
+      "body": "Your code no longer works. Commissions you already earned will still be paid to the bank account on file. Contact us if you'd like to talk about it."
+    },
+    "active": {
+      "codeLabel": "Your code",
+      "linkLabel": "Link",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyFailed": "Couldn't copy. Please copy it manually.",
+      "perks": "Buyers get {discount} off · You earn {percent}% of what they pay",
+      "sales": "Sales",
+      "unpaid": "Unpaid",
+      "paid": "Transferred",
+      "commissionsTitle": "Commissions",
+      "commissionsEmpty": "No sales with your code yet.",
+      "colDate": "Date",
+      "colPaid": "Buyer paid",
+      "colCommission": "Commission",
+      "colStatus": "Status",
+      "status": {
+        "unpaid": "Unpaid",
+        "paid": "Transferred",
+        "void": "Voided"
+      },
+      "payoutsTitle": "Transfer history",
+      "payoutsEmpty": "No transfers yet.",
+      "colAmount": "Amount",
+      "colReference": "Reference"
+    },
+    "bank": {
+      "title": "Payout account",
+      "change": "Change account",
+      "save": "Save account",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "saved": "Account updated. We emailed a confirmation to your address.",
+      "failed": "We couldn't save the account. Please try again.",
+      "numberNew": "New account number"
+    }
+  },
   "contact": {
     "eyebrow": "Contact",
     "title": "How can <highlight>we help?</highlight>",
@@ -826,6 +917,10 @@
     "password_too_long": "Password is too long.",
     "password_blank": "Password can’t be only spaces.",
     "login_required": "Please sign in first.",
+    "affiliate_code_taken": "This code is already taken. Please pick another.",
+    "affiliate_exists": "You are already registered as an affiliate.",
+    "affiliate_registration_closed": "Affiliate registration is currently closed.",
+    "affiliate_self_use": "This is your own code, so you can't use it.",
     "too_many_attempts": "Too many attempts. Please try again shortly.",
     "voucher_required": "Enter a voucher code.",
     "voucher_not_found": "We couldn’t find that voucher code.",

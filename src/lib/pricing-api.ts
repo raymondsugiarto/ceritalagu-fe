@@ -16,12 +16,18 @@ export type UpdatePricesInput = Omit<PricesOutput, "currency">;
 
 export type VoucherStatus = "active" | "inactive" | "expired" | "exhausted";
 
+export type VoucherType = "manual" | "affiliate";
+
 export interface VoucherOutput {
   id: string;
   code: string;
+  type: VoucherType;
+  /** Set for affiliate vouchers. */
+  affiliate_id?: string;
   discount_amount: number;
   quota: number;
   used: number;
+  /** -1: unlimited (affiliate vouchers). */
   remaining: number;
   expires_at: string;
   is_active: boolean;
@@ -59,8 +65,10 @@ export const pricingApi = {
 };
 
 export const voucherApi = {
-  async list(signal?: AbortSignal): Promise<VoucherOutput[]> {
-    return unwrap(await api.get<VoucherOutput[]>("/admin/vouchers", { signal, ...noToken }));
+  async list(type?: VoucherType, signal?: AbortSignal): Promise<VoucherOutput[]> {
+    return unwrap(
+      await api.get<VoucherOutput[]>("/admin/vouchers", { query: { type }, signal, ...noToken }),
+    );
   },
 
   async create(input: CreateVoucherInput): Promise<VoucherOutput> {

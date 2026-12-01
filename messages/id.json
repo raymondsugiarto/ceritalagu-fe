@@ -50,6 +50,10 @@
     "job": "Membuat Lagu",
     "song": "Lagumu",
     "login": "Masuk",
+    "affiliate": {
+      "title": "Program Afiliasi",
+      "description": "Bagikan kode Cerita Lagu kamu, pembeli dapat potongan harga, kamu dapat komisi dari setiap lagu yang dibayar."
+    },
     "contact": {
       "title": "Hubungi Kami",
       "description": "Kirim pertanyaan, masukan, atau kendala pesanan ke tim Cerita Lagu."
@@ -644,6 +648,93 @@
       "sendUnavailable": "Kode belum bisa dikirim. Coba lagi sebentar lagi."
     }
   },
+  "affiliate": {
+    "eyebrow": "Afiliasi",
+    "title": "Ajak teman, <highlight>dapat komisi</highlight>",
+    "intro": "Daftar, dapatkan kode khusus, lalu bagikan. Pembeli dapat potongan harga, kamu dapat persentase dari setiap lagu yang dibayar dengan kodemu.",
+    "how1": "Daftar dan isi rekening untuk pencairan.",
+    "how2": "Kami tinjau, lalu kodemu aktif.",
+    "how3": "Komisi ditransfer manual ke rekeningmu.",
+    "loading": "Memuat…",
+    "loadFailed": "Data afiliasi belum bisa dimuat. Coba lagi sebentar lagi.",
+    "retry": "Coba lagi",
+    "signedOut": {
+      "title": "Masuk untuk mulai",
+      "body": "Masuk dengan akun Cerita Lagu kamu untuk mendaftar atau melihat dashboard afiliasi.",
+      "cta": "Masuk"
+    },
+    "closed": "Pendaftaran afiliasi sedang ditutup. Silakan kembali lagi nanti.",
+    "register": {
+      "title": "Daftar jadi afiliasi",
+      "body": "Semua kolom wajib diisi kecuali tempat promosi.",
+      "rejectedTitle": "Pendaftaran sebelumnya tidak disetujui",
+      "rejectedBody": "Kamu bisa mendaftar lagi dengan data yang diperbarui.",
+      "code": "Kode yang diinginkan",
+      "codeHint": "3 sampai 30 huruf, angka, strip (-) atau garis bawah (_).",
+      "codePlaceholder": "RINA",
+      "channel": "Tempat promosi (opsional)",
+      "channelPlaceholder": "Contoh: Instagram @rina",
+      "bankTitle": "Rekening pencairan",
+      "bankName": "Nama bank",
+      "bankNamePlaceholder": "Contoh: BCA",
+      "holder": "Nama pemilik rekening",
+      "number": "Nomor rekening",
+      "numberHint": "Hanya angka. Disimpan aman dan hanya tampil sebagian.",
+      "submit": "Kirim pendaftaran",
+      "submitting": "Mengirim…",
+      "failed": "Pendaftaran belum berhasil dikirim. Coba lagi."
+    },
+    "validation": {
+      "codeFormat": "Gunakan 3 sampai 30 huruf, angka, strip (-) atau garis bawah (_).",
+      "bankNameRequired": "Nama bank wajib diisi.",
+      "holderRequired": "Nama pemilik rekening wajib diisi.",
+      "numberDigits": "Nomor rekening harus 5 sampai 20 angka."
+    },
+    "pending": {
+      "title": "Pendaftaran kamu sedang ditinjau",
+      "body": "Kami akan mengaktifkan kode {code} setelah pendaftaranmu disetujui."
+    },
+    "suspended": {
+      "title": "Akun afiliasi dinonaktifkan",
+      "body": "Kodemu tidak lagi bisa dipakai. Komisi yang sudah kamu peroleh tetap dibayarkan ke rekening yang tersimpan. Hubungi kami jika ada yang perlu dibicarakan."
+    },
+    "active": {
+      "codeLabel": "Kode kamu",
+      "linkLabel": "Link",
+      "copy": "Salin",
+      "copied": "Tersalin",
+      "copyFailed": "Tidak bisa menyalin. Salin manual ya.",
+      "perks": "Pembeli dapat potongan {discount} · Kamu dapat {percent}% dari yang dibayar",
+      "sales": "Penjualan",
+      "unpaid": "Belum dibayar",
+      "paid": "Sudah ditransfer",
+      "commissionsTitle": "Komisi",
+      "commissionsEmpty": "Belum ada penjualan dengan kodemu.",
+      "colDate": "Tanggal",
+      "colPaid": "Dibayar pembeli",
+      "colCommission": "Komisi",
+      "colStatus": "Status",
+      "status": {
+        "unpaid": "Belum dibayar",
+        "paid": "Sudah ditransfer",
+        "void": "Dibatalkan"
+      },
+      "payoutsTitle": "Riwayat transfer",
+      "payoutsEmpty": "Belum ada transfer.",
+      "colAmount": "Jumlah",
+      "colReference": "Referensi"
+    },
+    "bank": {
+      "title": "Rekening pencairan",
+      "change": "Ubah rekening",
+      "save": "Simpan rekening",
+      "saving": "Menyimpan…",
+      "cancel": "Batal",
+      "saved": "Rekening diperbarui. Kami mengirim email konfirmasi ke akunmu.",
+      "failed": "Rekening belum bisa disimpan. Coba lagi.",
+      "numberNew": "Nomor rekening baru"
+    }
+  },
   "contact": {
     "eyebrow": "Kontak",
     "title": "Ada yang bisa <highlight>kami bantu?</highlight>",
@@ -826,6 +917,10 @@
     "password_too_long": "Password terlalu panjang.",
     "password_blank": "Password tidak boleh hanya spasi.",
     "login_required": "Silakan masuk terlebih dahulu.",
+    "affiliate_code_taken": "Kode ini sudah dipakai, pilih kode lain.",
+    "affiliate_exists": "Kamu sudah terdaftar sebagai afiliasi.",
+    "affiliate_registration_closed": "Pendaftaran afiliasi sedang ditutup.",
+    "affiliate_self_use": "Kode ini milikmu sendiri, tidak bisa dipakai.",
     "too_many_attempts": "Terlalu banyak percobaan. Coba lagi sebentar lagi.",
     "voucher_required": "Masukkan kode voucher.",
     "voucher_not_found": "Kode voucher tidak ditemukan.",

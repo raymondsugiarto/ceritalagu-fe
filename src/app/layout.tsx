@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import "./globals.css";
 import { GoogleTagManager } from "@/components/analytics/google-tag-manager";
+import { ReferralCapture } from "@/components/referral-capture";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { SITE } from "@/lib/site";
@@ -61,6 +62,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             {children}
             <Toaster />
             <GoogleTagManager />
+            <ReferralCapture />
           </NextIntlClientProvider>
         </ThemeProvider>
       </body>

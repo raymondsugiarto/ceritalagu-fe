@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { ArchiveIcon, EyeIcon, EyeOffIcon, PencilIcon, PlusIcon } from "lucide-react";
 import { toast } from "sonner";
 import { ApiError, errorMessage } from "@/lib/api";
@@ -12,6 +13,7 @@ import {
   type PricesOutput,
   type VoucherOutput,
   type VoucherStatus,
+  type VoucherType,
 } from "@/lib/pricing-api";
 import { cn } from "@/lib/utils";
 import { useAdminAuth } from "@/components/admin/admin-auth-provider";
@@ -39,6 +41,11 @@ import { VoucherFormDialog } from "./voucher-form-dialog";
 type ListState =
   { kind: "loading" } | { kind: "ok"; items: VoucherOutput[] } | { kind: "error"; message: string };
 
+/** Affiliate vouchers never expire: the backend sends the zero time (or none). */
+function isNeverExpires(iso: string | undefined): boolean {
+  return !iso || new Date(iso).getFullYear() <= 1;
+}
+
 const STATUS: Record<VoucherStatus, { label: string; className: string }> = {
   active: { label: "Aktif", className: "bg-primary/10 text-primary" },
   inactive: { label: "Nonaktif", className: "bg-muted text-muted-foreground" },
@@ -49,10 +56,16 @@ const STATUS: Record<VoucherStatus, { label: string; className: string }> = {
   },
 };
 
+const TABS: { type: VoucherType; label: string }[] = [
+  { type: "manual", label: "Manual" },
+  { type: "affiliate", label: "Afiliasi" },
+];
+
 export function VouchersView() {
   const { state: auth, refresh: refreshAuth } = useAdminAuth();
   const canEdit = auth.kind === "signed-in" && auth.admin.role === "super_admin";
   const [state, setState] = React.useState<ListState>({ kind: "loading" });
+  const [tab, setTab] = React.useState<VoucherType>("manual");
   const [prices, setPrices] = React.useState<PricesOutput | null>(null);
   const [editing, setEditing] = React.useState<VoucherOutput | null>(null);
   const [formOpen, setFormOpen] = React.useState(false);
@@ -73,21 +86,24 @@ export function VouchersView() {
     const ctrl = new AbortController();
     abortRef.current = ctrl;
     try {
-      const items = await voucherApi.list(ctrl.signal);
+      const items = await voucherApi.list(tab, ctrl.signal);
       if (!ctrl.signal.aborted) setState({ kind: "ok", items });
     } catch (err) {
       if (!ctrl.signal.aborted)
         setState({ kind: "error", message: handleError(err, "Voucher belum bisa dimuat.") });
     }
-  }, [handleError]);
+  }, [handleError, tab]);
 
   React.useEffect(() => {
     if (!canEdit) return;
     setState({ kind: "loading" });
     void fetchList();
-    pricingApi.get().then(setPrices, () => {});
     return () => abortRef.current?.abort();
   }, [canEdit, fetchList]);
+
+  React.useEffect(() => {
+    if (canEdit) pricingApi.get().then(setPrices, () => {});
+  }, [canEdit]);
 
   if (!canEdit) {
     return (
@@ -104,6 +120,7 @@ export function VouchersView() {
   }
 
   const items = state.kind === "ok" ? state.items : [];
+  const isAffiliate = tab === "affiliate";
 
   function openForm(v: VoucherOutput | null) {
     setEditing(v);
@@ -160,14 +177,39 @@ export function VouchersView() {
               Kuota terpakai = order lunas + order yang masih menunggu pembayaran.
             </CardDescription>
           </div>
-          <CardAction>
-            <Button onClick={() => openForm(null)} disabled={state.kind !== "ok"}>
-              <PlusIcon aria-hidden />
-              Tambah
-            </Button>
-          </CardAction>
+          {!isAffiliate && (
+            <CardAction>
+              <Button onClick={() => openForm(null)} disabled={state.kind !== "ok"}>
+                <PlusIcon aria-hidden />
+                Tambah
+              </Button>
+            </CardAction>
+          )}
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-4">
+          <div role="tablist" aria-label="Jenis voucher" className="flex gap-1 border-b">
+            {TABS.map((t) => (
+              <button
+                key={t.type}
+                type="button"
+                role="tab"
+                aria-selected={tab === t.type}
+                onClick={() => {
+                  if (tab === t.type) return;
+                  setState({ kind: "loading" });
+                  setTab(t.type);
+                }}
+                className={cn(
+                  "-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors",
+                  tab === t.type
+                    ? "border-primary text-foreground"
+                    : "border-transparent text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
           {state.kind === "loading" && (
             <div className="space-y-2" aria-busy>
               <Skeleton className="h-10 w-full" />
@@ -179,7 +221,9 @@ export function VouchersView() {
           )}
           {state.kind === "ok" && items.length === 0 && (
             <p className="py-6 text-center text-sm text-muted-foreground">
-              Belum ada voucher. Klik Tambah untuk membuat yang pertama.
+              {isAffiliate
+                ? "Belum ada kode afiliasi. Kode dibuat otomatis saat afiliasi disetujui."
+                : "Belum ada voucher. Klik Tambah untuk membuat yang pertama."}
             </p>
           )}
           {state.kind === "ok" && items.length > 0 && (
@@ -191,6 +235,7 @@ export function VouchersView() {
                   <TableHead className="text-right">Terpakai</TableHead>
                   <TableHead>Berlaku sampai</TableHead>
                   <TableHead>Status</TableHead>
+                  {isAffiliate && <TableHead>Afiliasi</TableHead>}
                   <TableHead className="text-right">Aksi</TableHead>
                 </TableRow>
               </TableHeader>
@@ -216,9 +261,13 @@ export function VouchersView() {
                         {formatIDR(v.discount_amount)}
                       </TableCell>
                       <TableCell className="text-right tabular-nums">
-                        {v.used} / {v.quota}
+                        {v.used} / {v.remaining < 0 ? "Tak terbatas" : v.quota}
                       </TableCell>
-                      <TableCell className="text-sm">{formatDateTime(v.expires_at)}</TableCell>
+                      <TableCell className="text-sm">
+                        {isAffiliate && isNeverExpires(v.expires_at)
+                          ? "Tanpa batas"
+                          : formatDateTime(v.expires_at)}
+                      </TableCell>
                       <TableCell>
                         <span
                           className={cn(
@@ -229,33 +278,53 @@ export function VouchersView() {
                           {st.label}
                         </span>
                       </TableCell>
+                      {isAffiliate && (
+                        <TableCell>
+                          {v.affiliate_id ? (
+                            <Link
+                              href={`/admin/affiliates/${v.affiliate_id}`}
+                              className="text-sm text-primary underline-offset-4 hover:underline"
+                            >
+                              Lihat afiliasi
+                            </Link>
+                          ) : (
+                            "-"
+                          )}
+                        </TableCell>
+                      )}
                       <TableCell>
-                        <div className="flex justify-end gap-1">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => void toggleActive(v)}
-                            aria-label={`${v.is_active ? "Nonaktifkan" : "Aktifkan"} ${v.code}`}
-                          >
-                            {v.is_active ? <EyeOffIcon aria-hidden /> : <EyeIcon aria-hidden />}
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => openForm(v)}
-                            aria-label={`Ubah ${v.code}`}
-                          >
-                            <PencilIcon aria-hidden />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => askArchive(v)}
-                            aria-label={`Arsipkan ${v.code}`}
-                          >
-                            <ArchiveIcon aria-hidden />
-                          </Button>
-                        </div>
+                        {isAffiliate ? (
+                          <p className="text-right text-xs text-muted-foreground">
+                            Dikelola di halaman Afiliasi
+                          </p>
+                        ) : (
+                          <div className="flex justify-end gap-1">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => void toggleActive(v)}
+                              aria-label={`${v.is_active ? "Nonaktifkan" : "Aktifkan"} ${v.code}`}
+                            >
+                              {v.is_active ? <EyeOffIcon aria-hidden /> : <EyeIcon aria-hidden />}
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => openForm(v)}
+                              aria-label={`Ubah ${v.code}`}
+                            >
+                              <PencilIcon aria-hidden />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => askArchive(v)}
+                              aria-label={`Arsipkan ${v.code}`}
+                            >
+                              <ArchiveIcon aria-hidden />
+                            </Button>
+                          </div>
+                        )}
                       </TableCell>
                     </TableRow>
                   );

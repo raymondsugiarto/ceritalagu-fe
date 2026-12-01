@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field-error";
 import { Input } from "@/components/ui/input";
 import { readPromoCode } from "@/components/landing/promo-banner";
+import { clearReferral, pickPrefillCode, readReferral, shouldClearReferral } from "@/lib/referral";
 import { useApiError } from "@/hooks/use-api-error";
 import { IDR_FORMAT, paymentApi, type PricingOutput, type QuoteOutput } from "@/lib/payment-api";
 
@@ -34,23 +35,31 @@ export function UnlockPanel({ songId, pricing }: UnlockPanelProps) {
   const total = applied?.total ?? sale;
   const disabled = checkingOut || pricing?.enabled === false;
 
-  // A code advertised on the landing banner is applied right away, so the customer sees the
-  // discounted total before paying. An expired code simply leaves the price as it is.
+  // An affiliate's shared link (?kode=) wins over a code advertised on the landing banner; either is
+  // applied right away, so the customer sees the discounted total before paying. A failed code
+  // leaves the price as it is, with no error on screen. A referral the server definitively rejects
+  // is forgotten and the promo code (if any) is tried instead; on a transient failure it is kept.
   React.useEffect(() => {
-    const promoted = readPromoCode();
-    if (!promoted) return;
-    setCode(promoted);
     const ctrl = new AbortController();
-    paymentApi
-      .quote(songId, promoted)
-      .then((q) => {
+    const apply = (code: string) => {
+      setCode(code);
+      return paymentApi.quote(songId, code).then((q) => {
         if (ctrl.signal.aborted) return;
         setApplied(q);
-        setCode(q.voucher_code ?? promoted);
-      })
-      .catch(() => {
-        // The promo expired or ran out: fall back to the plain price, no error on screen.
+        setCode(q.voucher_code ?? code);
       });
+    };
+    const promo = readPromoCode();
+    const pick = pickPrefillCode(readReferral(), promo);
+    if (!pick) return;
+    apply(pick.code).catch((err) => {
+      if (ctrl.signal.aborted) return;
+      if (!pick.isReferral) return;
+      setCode("");
+      if (!shouldClearReferral(err)) return;
+      clearReferral();
+      if (promo) apply(promo).catch(() => !ctrl.signal.aborted && setCode(""));
+    });
     return () => ctrl.abort();
   }, [songId]);
 
