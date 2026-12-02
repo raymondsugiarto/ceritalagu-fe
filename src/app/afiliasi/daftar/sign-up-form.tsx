@@ -52,14 +52,6 @@ function createSchema(t: T) {
         .trim()
         .regex(/^[A-Za-z0-9_-]{3,30}$/, t("validation.codeFormat")),
       promo_channel: z.string().trim().max(500),
-      bank_name: z.string().trim().min(1, t("validation.bankNameRequired")).max(100),
-      bank_account_number: z
-        .string()
-        .trim()
-        // Spaces and dashes are allowed when typing; the stripped digits are what gets sent.
-        .refine((v) => /^[0-9]{5,20}$/.test(v.replace(/[\s-]/g, "")), t("validation.numberDigits"))
-        .transform((v) => v.replace(/[\s-]/g, "")),
-      bank_account_holder: z.string().trim().min(1, t("validation.holderRequired")).max(150),
     })
     .refine((v) => v.password === v.password_confirm, {
       path: ["password_confirm"],
@@ -164,9 +156,6 @@ function ApplicationForm({ onSent }: { onSent: () => void }) {
       password_confirm: "",
       code: "",
       promo_channel: "",
-      bank_name: "",
-      bank_account_number: "",
-      bank_account_holder: "",
     },
   });
 
@@ -311,49 +300,9 @@ function ApplicationForm({ onSent }: { onSent: () => void }) {
         />
       </Field>
 
-      <fieldset className="space-y-5 rounded-2xl border p-4">
-        <legend className="px-2 text-sm font-semibold">{t("bankTitle")}</legend>
-        <Field id="aff-bank_name" label={t("bankName")} error={errors.bank_name?.message}>
-          <Input
-            id="aff-bank_name"
-            className="h-11 rounded-xl"
-            placeholder={t("bankNamePlaceholder")}
-            maxLength={100}
-            {...a11y("bank_name")}
-            {...register("bank_name")}
-          />
-        </Field>
-        <Field
-          id="aff-bank_account_number"
-          label={t("number")}
-          hint={t("numberHint")}
-          error={errors.bank_account_number?.message}
-        >
-          <Input
-            id="aff-bank_account_number"
-            className="h-11 rounded-xl font-mono"
-            inputMode="numeric"
-            autoComplete="off"
-            maxLength={20}
-            {...a11y("bank_account_number", true)}
-            {...register("bank_account_number")}
-          />
-        </Field>
-        <Field
-          id="aff-bank_account_holder"
-          label={t("holder")}
-          error={errors.bank_account_holder?.message}
-        >
-          <Input
-            id="aff-bank_account_holder"
-            className="h-11 rounded-xl"
-            autoComplete="off"
-            maxLength={150}
-            {...a11y("bank_account_holder")}
-            {...register("bank_account_holder")}
-          />
-        </Field>
-      </fieldset>
+      <p className="rounded-2xl bg-muted/50 px-4 py-3 text-sm text-muted-foreground">
+        {t("bankLater")}
+      </p>
 
       <FieldError role="alert">{serverError}</FieldError>
 

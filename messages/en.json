@@ -461,10 +461,7 @@
       "finishing": {
         "label": "Finishing touches",
         "detail": "Preparing your preview up to the first chorus",
-        "tips": [
-          "Polishing the sound…",
-          "Nearly done…"
-        ]
+        "tips": ["Polishing the sound…", "Nearly done…"]
       }
     },
     "preparingTip": "Getting the studio ready for your song…",
@@ -693,12 +690,6 @@
       "codePlaceholder": "RINA",
       "channel": "Where you promote (optional)",
       "channelPlaceholder": "Example: Instagram @rina",
-      "bankTitle": "Payout account",
-      "bankName": "Bank name",
-      "bankNamePlaceholder": "Example: BCA",
-      "holder": "Account holder name",
-      "number": "Account number",
-      "numberHint": "Digits only. Stored securely and only shown in part.",
       "submit": "Send application",
       "submitting": "Sending…",
       "failed": "We couldn't send your application. Please try again.",
@@ -706,7 +697,8 @@
       "signInLink": "Sign in",
       "sentTitle": "Application sent",
       "sentBody": "Application sent. We will review it within 1×24 hours.",
-      "sentCta": "Sign in"
+      "sentCta": "Sign in",
+      "bankLater": "You add the bank account for your commission later, in the affiliate dashboard, once your application is approved."
     },
     "signIn": {
       "eyebrow": "Affiliate",
@@ -779,7 +771,10 @@
       "failed": "We couldn't save the account. Please try again.",
       "numberNew": "New account number",
       "name": "Bank name",
-      "holder": "Account holder name"
+      "holder": "Account holder name",
+      "empty": "You haven't added a bank account yet. Add one so your commission can be paid out every Saturday.",
+      "add": "Add bank account",
+      "number": "Account number"
     }
   },
   "affiliateLanding": {
@@ -789,20 +784,19 @@
     "breadcrumb": "Affiliate Program",
     "hero": {
       "eyebrow": "Affiliate Program",
-      "title": "Cerita Lagu Affiliate Program: <highlight>{percent}% commission</highlight> on every song",
-      "body": "Share your affiliate code with friends, family or followers. They get {discount} off when they buy a song, and you earn a commission on every song paid with your code.",
-      "ctaSignUp": "Become an affiliate",
+      "title": "<highlight>Become a Partner</highlight> of Cerita Lagu",
+      "body": "Share your affiliate code with friends, family or followers. They save when they buy a song, and you earn a commission on every song paid with your code.",
+      "ctaSignUp": "Become a Partner",
       "ctaSignIn": "Sign in to the affiliate dashboard",
       "closed": "Affiliate registration is closed for now. Registered affiliates can still sign in to their dashboard.",
       "facts": {
-        "commission": "{percent}% commission per song",
-        "discount": "Buyers save {discount}",
+        "free": "Free to join",
         "review": "Reviewed within 24 hours"
       }
     },
     "summary": {
       "title": "The program at a glance",
-      "body": "Cerita Lagu affiliates earn a {percent}% commission on every song purchase made with their affiliate code. Buyers who use the code get {discount} off the {price} song price. Joining is free and applications are reviewed within 24 hours. Commissions are paid by manual bank transfer, and the history is visible in the affiliate dashboard."
+      "body": "Cerita Lagu affiliates earn a commission on every song purchase made with their affiliate code, and buyers who use the code get a discount. Joining is free and applications are reviewed within 24 hours. Commissions are paid out once a week, every Saturday, by bank transfer, and the history is visible in the affiliate dashboard."
     },
     "steps": {
       "eyebrow": "How it works",
@@ -810,7 +804,7 @@
       "items": {
         "signUp": {
           "title": "Sign up and pick your code",
-          "body": "Fill in the form: a username to sign in, the affiliate code buyers will type, and the bank account for your commission. We review your application within 24 hours."
+          "body": "Fill in the form: a username to sign in and the affiliate code buyers will type. We review your application within 24 hours."
         },
         "share": {
           "title": "Share your code or link",
@@ -823,19 +817,27 @@
       },
       "linkCode": "YOURCODE"
     },
-    "example": {
-      "eyebrow": "Worked example",
-      "title": "How the commission is calculated",
-      "intro": "This example uses the current price and discount.",
-      "rows": {
-        "price": "Song price",
-        "discount": "Affiliate code discount",
-        "paid": "Buyer pays",
-        "commission": "Your commission ({percent}%)",
-        "tenSales": "Example for 10 songs sold"
-      },
-      "sentence": "Example: the song costs {price}, the buyer uses your code and pays {paid}. Your commission is {percent}% of {paid}, which is {commission}. If 10 songs are sold with your code, the commission is {tenSales}.",
-      "note": "This is only an example of the calculation, not a promise of income. Commission is based on what the buyer actually paid, rounded down to the whole Rupiah."
+    "why": {
+      "eyebrow": "Benefits",
+      "title": "Why become a Cerita Lagu Partner?",
+      "items": {
+        "commission": {
+          "title": "Up to 30% commission",
+          "body": "Earn up to 30% on every song paid with your code."
+        },
+        "support": {
+          "title": "24/7 support",
+          "body": "Questions about your code, commission or payouts? Our team is here to help any time."
+        },
+        "flexible": {
+          "title": "Flexible targets",
+          "body": "No minimum sales target. Promote whenever you like, as much as you like."
+        },
+        "free": {
+          "title": "Free to join",
+          "body": "No sign-up fee and no monthly fee. Fill in the form and start sharing."
+        }
+      }
     },
     "audience": {
       "eyebrow": "Who it suits",
@@ -859,23 +861,13 @@
         }
       }
     },
-    "payout": {
-      "eyebrow": "Commission payouts",
-      "title": "How is the commission paid?",
-      "items": {
-        "recorded": "A commission is recorded when the buyer's payment succeeds, at the percentage in effect at that moment.",
-        "transfer": "Commissions are paid by manual bank transfer to the account you registered.",
-        "history": "You can see your commission and transfer history any time in the affiliate dashboard.",
-        "bank": "You can change your bank account from the dashboard. The account number is only shown partly."
-      }
-    },
     "faq": {
       "eyebrow": "FAQ",
       "title": "Questions about the affiliate program",
       "items": {
         "who": {
           "q": "Who can join the Cerita Lagu affiliate program?",
-          "a": "Anyone who wants to recommend Cerita Lagu, such as content creators, event vendors, or the friend everyone asks for gift ideas. You only need to fill in the sign-up form and have a bank account to receive commissions."
+          "a": "Anyone who wants to recommend Cerita Lagu, such as content creators, event vendors, or the friend everyone asks for gift ideas. You only need to fill in the sign-up form. You add the bank account for your commission later, in the affiliate dashboard."
         },
         "review": {
           "q": "How long does the review take?",
@@ -883,11 +875,15 @@
         },
         "commission": {
           "q": "How much commission do Cerita Lagu affiliates earn?",
-          "a": "Cerita Lagu affiliates earn {percent}% of what the buyer paid for every song bought with their affiliate code. The percentage is recorded when the payment succeeds, so a later change does not alter commissions already recorded."
+          "a": "The standard Cerita Lagu affiliate commission is {percent}% of what the buyer paid for every song bought with the affiliate code, and up to 30% for selected partners. The percentage is recorded when the payment succeeds, so a later change does not alter commissions already recorded."
+        },
+        "payment": {
+          "q": "How is the commission paid?",
+          "a": "A commission is recorded when the buyer's payment succeeds, at the percentage in effect at that moment. Commissions are paid out once a week, every Saturday, by bank transfer to the account you add in the dashboard."
         },
         "payout": {
-          "q": "When and how is the commission paid?",
-          "a": "Commissions are paid by manual bank transfer to the account you registered. Every commission and transfer is listed in the affiliate dashboard, so you can see what is still unpaid and what has been paid."
+          "q": "How long until the commission is paid out?",
+          "a": "Commissions are paid out once a week, every Saturday, by bank transfer to the account you add in the affiliate dashboard. Every commission and transfer is listed in the dashboard, so you can see what is still unpaid and what has been paid."
         },
         "discount": {
           "q": "Do buyers get a discount?",

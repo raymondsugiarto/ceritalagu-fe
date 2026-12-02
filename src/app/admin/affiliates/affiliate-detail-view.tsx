@@ -218,7 +218,7 @@ export function AffiliateDetailView({ id }: { id: string }) {
           {a.status === "pending" && <Button onClick={() => setReviewOpen(true)}>Tinjau</Button>}
           {(a.status === "active" || a.status === "suspended") && (
             <Button variant="outline" onClick={() => setTermsOpen(true)}>
-              Ubah ketentuan
+              Ubah komisi & diskon
             </Button>
           )}
           {a.status === "active" && (
@@ -229,7 +229,11 @@ export function AffiliateDetailView({ id }: { id: string }) {
           <Button variant="outline" onClick={() => setPasswordOpen(true)}>
             Atur password
           </Button>
-          <Button onClick={() => setPayoutOpen(true)} disabled={totals.unpaid <= 0}>
+          <Button
+            onClick={() => setPayoutOpen(true)}
+            disabled={totals.unpaid <= 0 || !a.bank_account_masked}
+            title={a.bank_account_masked ? undefined : "Afiliasi belum mengisi rekening"}
+          >
             Tandai sudah ditransfer
           </Button>
         </div>
@@ -274,20 +278,27 @@ export function AffiliateDetailView({ id }: { id: string }) {
             )}
           </CardHeader>
           <CardContent>
-            <dl className="divide-y">
-              <Row label="Bank">{a.bank_name}</Row>
-              <Row label="Nomor">
-                <BankAccount key={a.id} affiliateId={a.id} masked={a.bank_account_masked} />
-              </Row>
-              <Row label="Atas nama">{a.bank_account_holder}</Row>
-              {bankChangedSinceLastPayout(a) && (
-                <Row label="Status">
-                  <span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-400">
-                    Rekening diubah {formatDateTime(a.bank_updated_at!)}
-                  </span>
+            {!a.bank_account_masked ? (
+              <p className="text-sm text-muted-foreground">
+                Belum diisi. Afiliasi mengisi rekening sendiri di dashboard afiliasi; transfer baru
+                bisa dicatat setelah rekening diisi.
+              </p>
+            ) : (
+              <dl className="divide-y">
+                <Row label="Bank">{a.bank_name}</Row>
+                <Row label="Nomor">
+                  <BankAccount key={a.id} affiliateId={a.id} masked={a.bank_account_masked} />
                 </Row>
-              )}
-            </dl>
+                <Row label="Atas nama">{a.bank_account_holder}</Row>
+                {bankChangedSinceLastPayout(a) && (
+                  <Row label="Status">
+                    <span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-400">
+                      Rekening diubah {formatDateTime(a.bank_updated_at!)}
+                    </span>
+                  </Row>
+                )}
+              </dl>
+            )}
           </CardContent>
         </Card>
       </div>

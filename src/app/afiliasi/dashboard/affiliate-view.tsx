@@ -232,9 +232,18 @@ function Dashboard({ me, onChange }: { me: MeOutput; onChange: (me: MeOutput) =>
 
       <section className={cn(CARD, "space-y-3")}>
         <h2 className="text-lg font-semibold">{t("bank.title")}</h2>
-        <p className="text-sm text-muted-foreground">
-          {me.bank_name} · {me.bank_account_masked} · {me.bank_account_holder}
-        </p>
+        {me.bank_account_masked ? (
+          <p className="text-sm text-muted-foreground">
+            {me.bank_name} · {me.bank_account_masked} · {me.bank_account_holder}
+          </p>
+        ) : (
+          <p
+            role="status"
+            className="rounded-2xl border border-highlight/40 bg-highlight/10 px-4 py-3 text-sm"
+          >
+            {t("bank.empty")}
+          </p>
+        )}
         {editingBank ? (
           <BankForm
             me={me}
@@ -246,8 +255,11 @@ function Dashboard({ me, onChange }: { me: MeOutput; onChange: (me: MeOutput) =>
             }}
           />
         ) : (
-          <Button variant="outline" onClick={() => setEditingBank(true)}>
-            {t("bank.change")}
+          <Button
+            variant={me.bank_account_masked ? "outline" : "default"}
+            onClick={() => setEditingBank(true)}
+          >
+            {me.bank_account_masked ? t("bank.change") : t("bank.add")}
           </Button>
         )}
       </section>

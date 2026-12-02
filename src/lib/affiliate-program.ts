@@ -68,15 +68,13 @@ export const AFFILIATE_FAQS = [
   "who",
   "review",
   "commission",
+  "payment",
   "payout",
   "discount",
   "ownCode",
   "username",
   "cost",
 ] as const;
-
-/** Order of the payout points (messages `affiliateLanding.payout.items`), shared with llms.txt. */
-export const PAYOUT_POINTS = ["recorded", "transfer", "history", "bank"] as const;
 
 /** The values every landing message, the JSON-LD and llms.txt are filled with. */
 export function programValues(

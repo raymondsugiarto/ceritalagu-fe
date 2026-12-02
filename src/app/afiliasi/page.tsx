@@ -6,9 +6,8 @@ import { AffiliateFinalCta } from "@/components/affiliate-landing/affiliate-fina
 import { AffiliateHero } from "@/components/affiliate-landing/affiliate-hero";
 import {
   AffiliateAudience,
-  AffiliateExample,
-  AffiliatePayout,
   AffiliateSteps,
+  AffiliateWhy,
 } from "@/components/affiliate-landing/affiliate-sections";
 import { SiteFooter } from "@/components/landing/site-footer";
 import { SiteHeader } from "@/components/landing/site-header";
@@ -97,10 +96,9 @@ export default async function AffiliateLandingPage() {
       <SiteHeader />
       <main>
         <AffiliateHero values={values} enabled={facts.enabled} />
+        <AffiliateWhy />
         <AffiliateSteps values={values} />
-        <AffiliateExample values={values} />
         <AffiliateAudience />
-        <AffiliatePayout />
         <AffiliateFaq faqs={faqs} />
         <AffiliateFinalCta enabled={facts.enabled} />
       </main>

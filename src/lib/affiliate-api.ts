@@ -155,9 +155,6 @@ export interface SignUpInput {
   password_confirm: string;
   code: string;
   promo_channel: string;
-  bank_name: string;
-  bank_account_number: string;
-  bank_account_holder: string;
 }
 
 export interface SignInInput {

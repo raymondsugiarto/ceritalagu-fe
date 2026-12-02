@@ -70,9 +70,6 @@ describe("affiliateApi", () => {
       password_confirm: "secret-pass",
       code: "RINA",
       promo_channel: "",
-      bank_name: "BCA",
-      bank_account_number: "123456",
-      bank_account_holder: "Rina",
     };
     const out = await affiliateApi.signUp(input);
     const [url, init] = fetchFn.mock.calls[0]!;

@@ -35,8 +35,8 @@ const schema = z.object({
     .pipe(z.string().regex(/^[A-Z0-9_-]{3,30}$/, "3–30 karakter: huruf, angka, - atau _")),
   commission_percent: z
     .string()
-    .regex(/^(\d{1,3})?$/, "Isi angka 0–100")
-    .refine((v) => v === "" || Number(v) <= 100, "Maksimal 100"),
+    .regex(/^(\d{1,3})?$/, "Isi angka 0–30")
+    .refine((v) => v === "" || Number(v) <= 30, "Maksimal 30%"),
   discount_amount: z.string().regex(/^\d*$/, "Isi potongan dalam Rupiah"),
   note: z.string().max(500, "Maksimal 500 karakter"),
 });

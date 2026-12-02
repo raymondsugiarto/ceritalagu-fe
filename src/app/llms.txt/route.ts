@@ -1,6 +1,6 @@
 import { createTranslator } from "next-intl";
 import { FAQS } from "@/components/landing/faq";
-import { AFFILIATE_FAQS, PAYOUT_POINTS, programValues } from "@/lib/affiliate-program";
+import { AFFILIATE_FAQS, programValues } from "@/lib/affiliate-program";
 import { OCCASION_PAGES, occasionPath } from "@/lib/occasions";
 import { formatIDR } from "@/lib/payment-api";
 import { getProgramFactsWithSource } from "@/lib/server-api";
@@ -29,28 +29,28 @@ async function affiliateSection(): Promise<{ text: string; live: boolean }> {
       (k, i) => `${i + 1}. ${t(`steps.items.${k}.title`)}: ${t(`steps.items.${k}.body`, values)}`,
     )
     .join("\n");
-  const payout = PAYOUT_POINTS.map((k) => `- ${t(`payout.items.${k}`)}`).join("\n");
   const faq = AFFILIATE_FAQS.map(
     (k) => `#### ${t(`faq.items.${k}.q`)}\n${t(`faq.items.${k}.a`, values)}`,
   ).join("\n\n");
+  const why = (["commission", "support", "flexible", "free"] as const)
+    .map((k) => `- ${t(`why.items.${k}.title`)}: ${t(`why.items.${k}.body`)}`)
+    .join("\n");
   const status = facts.enabled ? "" : `\n\n${t("hero.closed")}`;
 
   const text = `## Program Afiliasi
 
 ${t("summary.body", values)}${status}
 
-${t("example.sentence", values)} ${t("example.note")}
-
 - [Program Afiliasi](${SITE.url}/afiliasi): penjelasan lengkap program afiliasi
 - [Daftar Afiliasi](${SITE.url}/afiliasi/daftar): formulir pendaftaran afiliasi
+
+### ${t("why.title")}
+
+${why}
 
 ### ${t("steps.eyebrow")}
 
 ${steps}
-
-### ${t("payout.eyebrow")}
-
-${payout}
 
 ### ${t("faq.title")}
 

@@ -103,7 +103,9 @@ export function BankForm({ me, onSaved, onCancel }: BankFormProps) {
         </div>
       </div>
       <div className="space-y-2">
-        <Label htmlFor="bank-number">{t("bank.numberNew")}</Label>
+        <Label htmlFor="bank-number">
+          {me.bank_account_masked ? t("bank.numberNew") : t("bank.number")}
+        </Label>
         <Input
           id="bank-number"
           className="font-mono"

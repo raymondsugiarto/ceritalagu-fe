@@ -26,8 +26,8 @@ const schema = z.object({
   enabled: z.boolean(),
   default_commission_percent: z
     .string()
-    .regex(/^\d{1,3}$/, "Isi angka 0–100")
-    .refine((v) => Number(v) <= 100, "Maksimal 100"),
+    .regex(/^\d{1,3}$/, "Isi angka 0–30")
+    .refine((v) => Number(v) <= 30, "Maksimal 30%"),
   default_discount_amount: z.string().regex(/^\d+$/, "Isi potongan dalam Rupiah"),
 });
 type Values = z.infer<typeof schema>;

@@ -461,10 +461,7 @@
       "finishing": {
         "label": "Sentuhan akhir",
         "detail": "Menyiapkan preview sampai reff pertama untukmu",
-        "tips": [
-          "Merapikan suara…",
-          "Hampir selesai…"
-        ]
+        "tips": ["Merapikan suara…", "Hampir selesai…"]
       }
     },
     "preparingTip": "Menyiapkan studio untuk lagumu…",
@@ -693,12 +690,6 @@
       "codePlaceholder": "RINA",
       "channel": "Tempat promosi (opsional)",
       "channelPlaceholder": "Contoh: Instagram @rina",
-      "bankTitle": "Rekening pencairan",
-      "bankName": "Nama bank",
-      "bankNamePlaceholder": "Contoh: BCA",
-      "holder": "Nama pemilik rekening",
-      "number": "Nomor rekening",
-      "numberHint": "Hanya angka. Disimpan aman dan hanya tampil sebagian.",
       "submit": "Kirim pendaftaran",
       "submitting": "Mengirim…",
       "failed": "Pendaftaran belum berhasil dikirim. Coba lagi.",
@@ -706,7 +697,8 @@
       "signInLink": "Masuk",
       "sentTitle": "Pendaftaran terkirim",
       "sentBody": "Pendaftaran terkirim. Kami akan meninjau dalam 1×24 jam.",
-      "sentCta": "Masuk"
+      "sentCta": "Masuk",
+      "bankLater": "Rekening untuk menerima komisi diisi nanti di dashboard afiliasi, setelah pendaftaranmu disetujui."
     },
     "signIn": {
       "eyebrow": "Afiliasi",
@@ -779,7 +771,10 @@
       "failed": "Rekening belum bisa disimpan. Coba lagi.",
       "numberNew": "Nomor rekening baru",
       "name": "Nama bank",
-      "holder": "Nama pemilik rekening"
+      "holder": "Nama pemilik rekening",
+      "empty": "Kamu belum mengisi rekening. Isi rekening supaya komisimu bisa dicairkan setiap hari Sabtu.",
+      "add": "Isi rekening",
+      "number": "Nomor rekening"
     }
   },
   "affiliateLanding": {
@@ -789,20 +784,19 @@
     "breadcrumb": "Program Afiliasi",
     "hero": {
       "eyebrow": "Program Afiliasi",
-      "title": "Program Afiliasi Cerita Lagu: <highlight>komisi {percent}%</highlight> dari setiap lagu",
-      "body": "Bagikan kode afiliasimu ke teman, keluarga, atau pengikutmu. Mereka dapat potongan {discount} saat membeli lagu, dan kamu dapat komisi dari setiap lagu yang dibayar dengan kodemu.",
-      "ctaSignUp": "Daftar Afiliasi",
+      "title": "<highlight>Bergabung menjadi Partner</highlight> Cerita Lagu",
+      "body": "Bagikan kode afiliasimu ke teman, keluarga, atau pengikutmu. Mereka hemat saat membeli lagu, dan kamu dapat komisi dari setiap lagu yang dibayar dengan kodemu.",
+      "ctaSignUp": "Gabung jadi Partner",
       "ctaSignIn": "Masuk ke dashboard afiliasi",
       "closed": "Pendaftaran afiliasi sedang ditutup. Afiliasi yang sudah terdaftar tetap bisa masuk ke dashboard.",
       "facts": {
-        "commission": "Komisi {percent}% per lagu",
-        "discount": "Pembeli hemat {discount}",
+        "free": "Pendaftaran gratis",
         "review": "Ditinjau dalam 1×24 jam"
       }
     },
     "summary": {
       "title": "Sekilas tentang program ini",
-      "body": "Afiliasi Cerita Lagu mendapat komisi {percent}% dari setiap pembelian lagu yang memakai kode afiliasinya. Pembeli yang memakai kode itu mendapat potongan {discount} dari harga lagu {price}. Pendaftaran gratis dan ditinjau dalam 1×24 jam. Komisi dibayar lewat transfer bank manual, dan riwayatnya bisa dilihat di dashboard afiliasi."
+      "body": "Afiliasi Cerita Lagu mendapat komisi dari setiap pembelian lagu yang memakai kode afiliasinya, dan pembeli yang memakai kode itu mendapat potongan harga. Pendaftaran gratis dan ditinjau dalam 1×24 jam. Komisi dicairkan seminggu sekali, setiap hari Sabtu, lewat transfer bank, dan riwayatnya bisa dilihat di dashboard afiliasi."
     },
     "steps": {
       "eyebrow": "Cara kerja",
@@ -810,7 +804,7 @@
       "items": {
         "signUp": {
           "title": "Daftar dan pilih kodemu",
-          "body": "Isi formulir pendaftaran: username untuk masuk, kode afiliasi yang akan diketik pembeli, dan rekening untuk menerima komisi. Kami meninjau pendaftaranmu dalam 1×24 jam."
+          "body": "Isi formulir pendaftaran: username untuk masuk dan kode afiliasi yang akan diketik pembeli. Kami meninjau pendaftaranmu dalam 1×24 jam."
         },
         "share": {
           "title": "Bagikan kode atau link",
@@ -823,19 +817,27 @@
       },
       "linkCode": "KODEMU"
     },
-    "example": {
-      "eyebrow": "Contoh perhitungan",
-      "title": "Begini komisi dihitung",
-      "intro": "Contoh di bawah memakai harga dan potongan yang berlaku sekarang.",
-      "rows": {
-        "price": "Harga lagu",
-        "discount": "Potongan dari kode afiliasi",
-        "paid": "Dibayar pembeli",
-        "commission": "Komisimu ({percent}%)",
-        "tenSales": "Contoh untuk 10 lagu terjual"
-      },
-      "sentence": "Contoh: harga lagu {price}, pembeli memakai kodemu dan membayar {paid}. Komisimu {percent}% dari {paid}, yaitu {commission}. Kalau 10 lagu terjual dengan kodemu, komisinya {tenSales}.",
-      "note": "Ini hanya contoh cara menghitung, bukan jaminan penghasilan. Komisi dihitung dari jumlah yang benar-benar dibayar pembeli dan dibulatkan ke bawah ke rupiah penuh."
+    "why": {
+      "eyebrow": "Keuntungan",
+      "title": "Mengapa Menjadi Partner Cerita Lagu?",
+      "items": {
+        "commission": {
+          "title": "Komisi Maksimal 30%",
+          "body": "Dapatkan komisi hingga 30% dari setiap lagu yang dibayar dengan kodemu."
+        },
+        "support": {
+          "title": "Support 24/7",
+          "body": "Ada pertanyaan soal kode, komisi, atau pencairan? Tim kami siap membantu kapan saja."
+        },
+        "flexible": {
+          "title": "Target Fleksibel",
+          "body": "Tidak ada target penjualan minimum. Promosikan kapan saja dan sebanyak yang kamu mau."
+        },
+        "free": {
+          "title": "Pendaftaran Gratis",
+          "body": "Tanpa biaya pendaftaran dan tanpa biaya bulanan. Cukup isi formulir, lalu mulai berbagi."
+        }
+      }
     },
     "audience": {
       "eyebrow": "Cocok untuk",
@@ -859,23 +861,13 @@
         }
       }
     },
-    "payout": {
-      "eyebrow": "Pembayaran komisi",
-      "title": "Bagaimana komisi dibayar?",
-      "items": {
-        "recorded": "Komisi tercatat saat pembayaran pembeli berhasil, dengan persentase yang berlaku pada saat itu.",
-        "transfer": "Komisi dibayar lewat transfer bank manual ke rekening yang kamu daftarkan.",
-        "history": "Riwayat komisi dan transfer bisa kamu lihat kapan saja di dashboard afiliasi.",
-        "bank": "Rekening bisa diubah dari dashboard. Nomor rekening hanya ditampilkan sebagian."
-      }
-    },
     "faq": {
       "eyebrow": "FAQ",
       "title": "Pertanyaan seputar program afiliasi",
       "items": {
         "who": {
           "q": "Siapa yang bisa ikut program afiliasi Cerita Lagu?",
-          "a": "Siapa saja yang ingin merekomendasikan Cerita Lagu, misalnya kreator konten, vendor acara, atau teman yang sering ditanya ide kado. Kamu cukup mengisi formulir pendaftaran dan punya rekening bank untuk menerima komisi."
+          "a": "Siapa saja yang ingin merekomendasikan Cerita Lagu, misalnya kreator konten, vendor acara, atau teman yang sering ditanya ide kado. Kamu cukup mengisi formulir pendaftaran. Rekening untuk menerima komisi diisi nanti di dashboard afiliasi."
         },
         "review": {
           "q": "Berapa lama pendaftaran ditinjau?",
@@ -883,11 +875,15 @@
         },
         "commission": {
           "q": "Berapa komisi afiliasi Cerita Lagu?",
-          "a": "Afiliasi Cerita Lagu mendapat komisi {percent}% dari jumlah yang dibayar pembeli untuk setiap lagu yang dibeli dengan kode afiliasinya. Persentase dicatat saat pembayaran berhasil, jadi perubahan persentase nanti tidak mengubah komisi yang sudah tercatat."
+          "a": "Komisi standar afiliasi Cerita Lagu adalah {percent}% dari jumlah yang dibayar pembeli untuk setiap lagu yang dibeli dengan kode afiliasinya, dan bisa sampai 30% untuk partner tertentu. Persentase dicatat saat pembayaran berhasil, jadi perubahan persentase nanti tidak mengubah komisi yang sudah tercatat."
+        },
+        "payment": {
+          "q": "Bagaimana pembayaran komisi?",
+          "a": "Komisi tercatat saat pembayaran pembeli berhasil, dengan persentase yang berlaku pada saat itu. Komisi dicairkan seminggu sekali, setiap hari Sabtu, lewat transfer bank ke rekening yang kamu isi di dashboard."
         },
         "payout": {
-          "q": "Kapan dan bagaimana komisi dibayar?",
-          "a": "Komisi dibayar lewat transfer bank manual ke rekening yang kamu daftarkan. Setiap komisi dan transfer tercatat di dashboard afiliasi, jadi kamu bisa melihat mana yang belum dan sudah dibayar."
+          "q": "Berapa lama pencairan komisi?",
+          "a": "Komisi dicairkan seminggu sekali, setiap hari Sabtu, lewat transfer bank ke rekening yang kamu isi di dashboard afiliasi. Setiap komisi dan transfer tercatat di dashboard, jadi kamu bisa melihat mana yang belum dan sudah dibayar."
         },
         "discount": {
           "q": "Apakah pembeli dapat potongan harga?",

@@ -107,7 +107,9 @@ export function SignInForm() {
           <FieldError id="aff-password-error">{errors.password?.message}</FieldError>
         </div>
 
-        <FieldError role="alert" className="whitespace-pre-line">{serverError}</FieldError>
+        <FieldError role="alert" className="whitespace-pre-line">
+          {serverError}
+        </FieldError>
 
         <Button
           type="submit"

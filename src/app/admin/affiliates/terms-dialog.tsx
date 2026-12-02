@@ -24,8 +24,8 @@ import { Label } from "@/components/ui/label";
 const schema = z.object({
   commission_percent: z
     .string()
-    .regex(/^\d{1,3}$/, "Isi angka 0–100")
-    .refine((v) => Number(v) <= 100, "Maksimal 100"),
+    .regex(/^\d{1,3}$/, "Isi angka 0–30")
+    .refine((v) => Number(v) <= 30, "Maksimal 30%"),
   discount_amount: z.string().regex(/^\d+$/, "Isi potongan dalam Rupiah"),
   note: z.string().max(500, "Maksimal 500 karakter"),
 });
