@@ -15,6 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     })),
     { url: `${SITE.url}/afiliasi`, lastModified, changeFrequency: "yearly", priority: 0.4 },
+    { url: `${SITE.url}/afiliasi/daftar`, lastModified, changeFrequency: "yearly", priority: 0.4 },
     { url: `${SITE.url}/kontak`, lastModified, changeFrequency: "yearly", priority: 0.4 },
     {
       url: `${SITE.url}/syarat-dan-ketentuan`,

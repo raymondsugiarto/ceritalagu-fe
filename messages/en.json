@@ -50,10 +50,12 @@
     "job": "Creating Your Song",
     "song": "Your Song",
     "login": "Sign in",
-    "affiliate": {
-      "title": "Affiliate Program",
-      "description": "Share your Cerita Lagu code: buyers get a discount, you earn a commission on every paid song."
+    "affiliateSignUp": {
+      "title": "Become an Affiliate",
+      "description": "Join the Cerita Lagu affiliate program: pick a code, add your payout account and earn a commission on every paid song."
     },
+    "affiliateSignIn": "Affiliate Sign-in",
+    "affiliateDashboard": "Affiliate Dashboard",
     "contact": {
       "title": "Contact Us",
       "description": "Send questions, feedback, or order issues to the Cerita Lagu team."
@@ -155,7 +157,10 @@
       "noAudio": "Your browser doesn’t support the audio player.",
       "playError": "Audio could not be played. Try again.",
       "loadError": "Sample songs couldn’t be loaded.",
-      "retry": "Try again"
+      "retry": "Try again",
+      "showMore": "Show more",
+      "showLess": "Show less",
+      "shownCount": "{shown} of {total} songs"
     },
     "testimonials": {
       "eyebrow": "Story inspiration",
@@ -261,7 +266,8 @@
       "columns": {
         "product": "Product",
         "help": "Help",
-        "legal": "Legal"
+        "legal": "Legal",
+        "partner": "Partnerships"
       },
       "links": {
         "create": "Create a Song",
@@ -273,7 +279,10 @@
         "signIn": "Sign in",
         "terms": "Terms & Conditions",
         "refund": "Refund Policy",
-        "privacy": "Personal Data"
+        "privacy": "Personal Data",
+        "affiliateProgram": "Affiliate Program",
+        "affiliateSignUp": "Become an Affiliate",
+        "affiliateSignIn": "Affiliate Sign-in"
       },
       "copyright": "© {year} Cerita Lagu. Made with ❤️ in Indonesia.",
       "payment": "Payments securely processed by DOKU"
@@ -452,7 +461,10 @@
       "finishing": {
         "label": "Finishing touches",
         "detail": "Preparing your preview up to the first chorus",
-        "tips": ["Polishing the sound…", "Nearly done…"]
+        "tips": [
+          "Polishing the sound…",
+          "Nearly done…"
+        ]
       }
     },
     "preparingTip": "Getting the studio ready for your song…",
@@ -649,54 +661,87 @@
     }
   },
   "affiliate": {
-    "eyebrow": "Affiliate",
-    "title": "Invite friends, <highlight>earn commission</highlight>",
-    "intro": "Sign up, get your own code and share it. Buyers get a discount, and you earn a percentage of every song paid with your code.",
-    "how1": "Sign up and add a bank account for payouts.",
-    "how2": "We review it, then your code goes live.",
-    "how3": "Commissions are transferred manually to your account.",
     "loading": "Loading…",
     "loadFailed": "We couldn't load your affiliate data. Please try again shortly.",
     "retry": "Try again",
-    "signedOut": {
-      "title": "Sign in to get started",
-      "body": "Sign in with your Cerita Lagu account to register or open your affiliate dashboard.",
-      "cta": "Sign in"
+    "signOut": "Sign out",
+    "signOutFailed": "We couldn't sign you out. Please try again.",
+    "dashboard": {
+      "eyebrow": "Affiliate",
+      "title": "Affiliate <highlight>dashboard</highlight>",
+      "intro": "Track sales, commissions and transfers from your code."
     },
-    "closed": "Affiliate registration is closed for now. Please check back later.",
-    "register": {
-      "title": "Become an affiliate",
-      "body": "All fields are required except where you promote.",
-      "rejectedTitle": "Your earlier application was not approved",
-      "rejectedBody": "You can apply again with updated details.",
+    "signUp": {
+      "eyebrow": "Affiliate",
+      "title": "Become an <highlight>affiliate</highlight>",
+      "body": "Every field is required except where you promote. We review applications within 1×24 hours.",
+      "closed": "Affiliate sign-ups are closed for now. Please check back later.",
+      "accountTitle": "Account",
+      "codeTitle": "Affiliate code",
+      "name": "Full name",
+      "email": "Email",
+      "phone": "Phone number",
+      "phonePlaceholder": "0812 3456 7890",
+      "username": "Username",
+      "usernameHint": "3 to 30 characters: lowercase letters, digits, dot (.) or underscore (_). You sign in with it.",
+      "usernamePlaceholder": "rina.k",
+      "password": "Password",
+      "passwordHint": "8 to 72 characters.",
+      "passwordConfirm": "Repeat password",
       "code": "Code you want",
-      "codeHint": "3 to 30 letters, numbers, hyphens (-) or underscores (_).",
+      "codeHint": "The code buyers type. 3 to 30 letters, digits, hyphen (-) or underscore (_).",
       "codePlaceholder": "RINA",
-      "channel": "Where you will promote (optional)",
-      "channelPlaceholder": "e.g. Instagram @rina",
+      "channel": "Where you promote (optional)",
+      "channelPlaceholder": "Example: Instagram @rina",
       "bankTitle": "Payout account",
       "bankName": "Bank name",
-      "bankNamePlaceholder": "e.g. BCA",
+      "bankNamePlaceholder": "Example: BCA",
       "holder": "Account holder name",
       "number": "Account number",
-      "numberHint": "Digits only. Stored securely and only shown partly.",
-      "submit": "Submit application",
-      "submitting": "Submitting…",
-      "failed": "We couldn't submit your application. Please try again."
+      "numberHint": "Digits only. Stored securely and only shown in part.",
+      "submit": "Send application",
+      "submitting": "Sending…",
+      "failed": "We couldn't send your application. Please try again.",
+      "haveAccount": "Already have an account?",
+      "signInLink": "Sign in",
+      "sentTitle": "Application sent",
+      "sentBody": "Application sent. We will review it within 1×24 hours.",
+      "sentCta": "Sign in"
+    },
+    "signIn": {
+      "eyebrow": "Affiliate",
+      "title": "Affiliate <highlight>sign-in</highlight>",
+      "body": "Sign in with your affiliate username and password.",
+      "username": "Username",
+      "password": "Password",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "pending": "Your application is still under review.",
+      "rejected": "Your application was declined.",
+      "invalid": "Wrong username or password.",
+      "failed": "We couldn't sign you in. Please try again.",
+      "noAccount": "No account yet?",
+      "signUpLink": "Become an affiliate",
+      "forgot": "Forgot your password? Contact us and we will reset it."
     },
     "validation": {
-      "codeFormat": "Use 3 to 30 letters, numbers, hyphens (-) or underscores (_).",
+      "nameRequired": "Name is required.",
+      "emailValid": "Enter a valid email.",
+      "phoneFormat": "Phone number looks wrong (example: 0812 3456 7890).",
+      "usernameFormat": "Use 3 to 30 lowercase letters, digits, dots (.) or underscores (_).",
+      "passwordMin": "Password must be at least 8 characters.",
+      "passwordMax": "Password must be at most 72 characters.",
+      "passwordMismatch": "Passwords don't match.",
+      "usernameRequired": "Username is required.",
+      "passwordRequired": "Password is required.",
+      "codeFormat": "Use 3 to 30 letters, digits, hyphens (-) or underscores (_).",
       "bankNameRequired": "Bank name is required.",
       "holderRequired": "Account holder name is required.",
       "numberDigits": "Account number must be 5 to 20 digits."
     },
-    "pending": {
-      "title": "Your application is under review",
-      "body": "We will activate the code {code} once your application is approved."
-    },
     "suspended": {
-      "title": "Your affiliate account is deactivated",
-      "body": "Your code no longer works. Commissions you already earned will still be paid to the bank account on file. Contact us if you'd like to talk about it."
+      "title": "Affiliate account disabled",
+      "body": "Your code can no longer be used. Commissions you already earned are still paid to the saved account. Contact us if you need to talk."
     },
     "active": {
       "codeLabel": "Your code",
@@ -711,13 +756,13 @@
       "commissionsTitle": "Commissions",
       "commissionsEmpty": "No sales with your code yet.",
       "colDate": "Date",
-      "colPaid": "Buyer paid",
+      "colPaid": "Paid by buyer",
       "colCommission": "Commission",
       "colStatus": "Status",
       "status": {
         "unpaid": "Unpaid",
         "paid": "Transferred",
-        "void": "Voided"
+        "void": "Cancelled"
       },
       "payoutsTitle": "Transfer history",
       "payoutsEmpty": "No transfers yet.",
@@ -730,9 +775,144 @@
       "save": "Save account",
       "saving": "Saving…",
       "cancel": "Cancel",
-      "saved": "Account updated. We emailed a confirmation to your address.",
+      "saved": "Account updated. We emailed you a confirmation.",
       "failed": "We couldn't save the account. Please try again.",
-      "numberNew": "New account number"
+      "numberNew": "New account number",
+      "name": "Bank name",
+      "holder": "Account holder name"
+    }
+  },
+  "affiliateLanding": {
+    "metaTitle": "Cerita Lagu Affiliate Program: {percent}% Commission per Song",
+    "metaDescription": "Share your Cerita Lagu affiliate code: buyers save {discount} and you earn {percent}% commission on every paid song. Free to join, reviewed within 24 hours.",
+    "breadcrumbHome": "Home",
+    "breadcrumb": "Affiliate Program",
+    "hero": {
+      "eyebrow": "Affiliate Program",
+      "title": "Cerita Lagu Affiliate Program: <highlight>{percent}% commission</highlight> on every song",
+      "body": "Share your affiliate code with friends, family or followers. They get {discount} off when they buy a song, and you earn a commission on every song paid with your code.",
+      "ctaSignUp": "Become an affiliate",
+      "ctaSignIn": "Sign in to the affiliate dashboard",
+      "closed": "Affiliate registration is closed for now. Registered affiliates can still sign in to their dashboard.",
+      "facts": {
+        "commission": "{percent}% commission per song",
+        "discount": "Buyers save {discount}",
+        "review": "Reviewed within 24 hours"
+      }
+    },
+    "summary": {
+      "title": "The program at a glance",
+      "body": "Cerita Lagu affiliates earn a {percent}% commission on every song purchase made with their affiliate code. Buyers who use the code get {discount} off the {price} song price. Joining is free and applications are reviewed within 24 hours. Commissions are paid by manual bank transfer, and the history is visible in the affiliate dashboard."
+    },
+    "steps": {
+      "eyebrow": "How it works",
+      "title": "Three steps to get started",
+      "items": {
+        "signUp": {
+          "title": "Sign up and pick your code",
+          "body": "Fill in the form: a username to sign in, the affiliate code buyers will type, and the bank account for your commission. We review your application within 24 hours."
+        },
+        "share": {
+          "title": "Share your code or link",
+          "body": "Share your code, or the link {link}. The link fills in your code in the voucher box when the buyer checks out."
+        },
+        "earn": {
+          "title": "Commission is recorded automatically",
+          "body": "Every song paid with your code shows up in your dashboard, with a {percent}% commission on what the buyer paid."
+        }
+      },
+      "linkCode": "YOURCODE"
+    },
+    "example": {
+      "eyebrow": "Worked example",
+      "title": "How the commission is calculated",
+      "intro": "This example uses the current price and discount.",
+      "rows": {
+        "price": "Song price",
+        "discount": "Affiliate code discount",
+        "paid": "Buyer pays",
+        "commission": "Your commission ({percent}%)",
+        "tenSales": "Example for 10 songs sold"
+      },
+      "sentence": "Example: the song costs {price}, the buyer uses your code and pays {paid}. Your commission is {percent}% of {paid}, which is {commission}. If 10 songs are sold with your code, the commission is {tenSales}.",
+      "note": "This is only an example of the calculation, not a promise of income. Commission is based on what the buyer actually paid, rounded down to the whole Rupiah."
+    },
+    "audience": {
+      "eyebrow": "Who it suits",
+      "title": "Who makes a good affiliate?",
+      "items": {
+        "creators": {
+          "title": "Content creators",
+          "body": "You like sharing gift ideas, family stories or special moments on social media."
+        },
+        "vendors": {
+          "title": "Event and gift vendors",
+          "body": "Wedding organisers, event planners, florists or hamper sellers who want to offer a more personal gift."
+        },
+        "community": {
+          "title": "Communities and musicians",
+          "body": "Music teachers, singers or community organisers who often get asked about songs for events."
+        },
+        "friends": {
+          "title": "Friends who love to recommend",
+          "body": "You have made a song with Cerita Lagu before and enjoy telling others about it."
+        }
+      }
+    },
+    "payout": {
+      "eyebrow": "Commission payouts",
+      "title": "How is the commission paid?",
+      "items": {
+        "recorded": "A commission is recorded when the buyer's payment succeeds, at the percentage in effect at that moment.",
+        "transfer": "Commissions are paid by manual bank transfer to the account you registered.",
+        "history": "You can see your commission and transfer history any time in the affiliate dashboard.",
+        "bank": "You can change your bank account from the dashboard. The account number is only shown partly."
+      }
+    },
+    "faq": {
+      "eyebrow": "FAQ",
+      "title": "Questions about the affiliate program",
+      "items": {
+        "who": {
+          "q": "Who can join the Cerita Lagu affiliate program?",
+          "a": "Anyone who wants to recommend Cerita Lagu, such as content creators, event vendors, or the friend everyone asks for gift ideas. You only need to fill in the sign-up form and have a bank account to receive commissions."
+        },
+        "review": {
+          "q": "How long does the review take?",
+          "a": "The Cerita Lagu team reviews every application within 24 hours. Once approved, you sign in with the username and password you created, and buyers can use your code straight away."
+        },
+        "commission": {
+          "q": "How much commission do Cerita Lagu affiliates earn?",
+          "a": "Cerita Lagu affiliates earn {percent}% of what the buyer paid for every song bought with their affiliate code. The percentage is recorded when the payment succeeds, so a later change does not alter commissions already recorded."
+        },
+        "payout": {
+          "q": "When and how is the commission paid?",
+          "a": "Commissions are paid by manual bank transfer to the account you registered. Every commission and transfer is listed in the affiliate dashboard, so you can see what is still unpaid and what has been paid."
+        },
+        "discount": {
+          "q": "Do buyers get a discount?",
+          "a": "Yes. Buyers who use an affiliate code get {discount} off the song price. The same buyer may use the code again for their next song."
+        },
+        "ownCode": {
+          "q": "Can I use my own affiliate code?",
+          "a": "No. An affiliate code cannot be used for your own purchases. The code is refused when the buyer's email or phone number matches the affiliate's."
+        },
+        "username": {
+          "q": "What is the difference between my username and my affiliate code?",
+          "a": "Your username is for signing in to the affiliate dashboard and buyers never see it. Your affiliate code is what buyers type in the voucher box at checkout. You choose them separately when you sign up, and they can be different."
+        },
+        "cost": {
+          "q": "Does it cost anything to join?",
+          "a": "No. Joining the Cerita Lagu affiliate program is free and there is no sales target."
+        }
+      }
+    },
+    "finalCta": {
+      "title": "Ready to start sharing?",
+      "body": "Sign up now, pick your code, and share it with people looking for a gift that means something.",
+      "bodyClosed": "Affiliate registration is closed for now. Registered affiliates can still sign in to their dashboard.",
+      "cta": "Become an affiliate",
+      "ctaSignIn": "Affiliate sign-in"
     }
   },
   "contact": {
@@ -919,6 +1099,9 @@
     "login_required": "Please sign in first.",
     "affiliate_code_taken": "This code is already taken. Please pick another.",
     "affiliate_exists": "You are already registered as an affiliate.",
+    "affiliate_pending": "Your application is still under review.",
+    "affiliate_rejected": "Your application was declined.",
+    "affiliate_username_taken": "This username is already taken.",
     "affiliate_registration_closed": "Affiliate registration is currently closed.",
     "affiliate_self_use": "This is your own code, so you can't use it.",
     "too_many_attempts": "Too many attempts. Please try again shortly.",

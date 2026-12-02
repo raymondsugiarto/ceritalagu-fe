@@ -189,8 +189,8 @@ export function AffiliatesView() {
                 {items.map((a) => (
                   <TableRow key={a.id}>
                     <TableCell>
-                      <div className="font-medium">{a.user_name}</div>
-                      <div className="text-xs text-muted-foreground">{a.user_email}</div>
+                      <div className="font-medium">{a.name || a.user_name}</div>
+                      <div className="text-xs text-muted-foreground">{a.email || a.user_email}</div>
                       {tab === "closed" && (
                         <div className="mt-1">
                           <AffiliateStatusBadge status={a.status} />

@@ -141,9 +141,9 @@ export function ApproveDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>Tinjau pendaftaran {affiliate?.user_name}</DialogTitle>
+          <DialogTitle>Tinjau pendaftaran {affiliate?.name || affiliate?.user_name}</DialogTitle>
           <DialogDescription>
-            {affiliate?.user_email}
+            {affiliate?.email || affiliate?.user_email}
             {affiliate?.promo_channel && ` · Promosi: ${affiliate.promo_channel}`}
           </DialogDescription>
         </DialogHeader>

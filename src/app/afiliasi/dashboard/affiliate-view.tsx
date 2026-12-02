@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { CheckIcon, CopyIcon, Loader2Icon } from "lucide-react";
 import { toast } from "sonner";
@@ -10,7 +10,7 @@ import { affiliateApi, type CommissionStatus, type MeOutput } from "@/lib/affili
 import { IDR_FORMAT } from "@/lib/payment-api";
 import { SITE } from "@/lib/site";
 import { useApiError } from "@/hooks/use-api-error";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field-error";
 import {
   Table,
@@ -22,21 +22,20 @@ import {
 } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { BankForm } from "./bank-form";
-import { RegisterForm } from "./register-form";
 
 type State =
   | { kind: "loading" }
   | { kind: "signed-out" }
-  | { kind: "unregistered" }
   | { kind: "ok"; me: MeOutput }
   | { kind: "error"; message: string };
 
 const CARD = "rounded-3xl border bg-card p-6 shadow-xl shadow-primary/5 sm:p-8";
 
-/** The `/afiliasi` page body; which card shows depends on the viewer's affiliate status. */
+/** The `/afiliasi/dashboard` body. Signed out (401) goes to the sign-in page. */
 export function AffiliateView() {
   const t = useTranslations("affiliate");
   const { errorText } = useApiError();
+  const router = useRouter();
   const [state, setState] = React.useState<State>({ kind: "loading" });
   const [attempt, setAttempt] = React.useState(0);
 
@@ -49,37 +48,24 @@ export function AffiliateView() {
       .catch((err) => {
         if (ctrl.signal.aborted) return;
         if (err instanceof ApiError && err.status === 401) setState({ kind: "signed-out" });
-        else if (err instanceof ApiError && err.status === 404) setState({ kind: "unregistered" });
         else setState({ kind: "error", message: errorText(err, { fallback: t("loadFailed") }) });
       });
     return () => ctrl.abort();
   }, [attempt]);
 
+  React.useEffect(() => {
+    if (state.kind === "signed-out") router.replace("/afiliasi/masuk");
+  }, [state.kind, router]);
+
   switch (state.kind) {
     case "loading":
+    // Signed out: the effect above is already redirecting to the sign-in page.
+    case "signed-out":
       return (
         <div className={cn(CARD, "flex items-center gap-2 text-muted-foreground")} role="status">
           <Loader2Icon className="size-4 animate-spin" aria-hidden />
           {t("loading")}
         </div>
-      );
-    case "signed-out":
-      return (
-        <section className={CARD}>
-          <h2 className="text-xl font-semibold">{t("signedOut.title")}</h2>
-          <p className="mt-2 text-muted-foreground">{t("signedOut.body")}</p>
-          <ul className="mt-4 list-disc space-y-1 pl-5 text-sm text-muted-foreground">
-            <li>{t("how1")}</li>
-            <li>{t("how2")}</li>
-            <li>{t("how3")}</li>
-          </ul>
-          <Link
-            href="/login?next=/afiliasi"
-            className={cn(buttonVariants(), "mt-6 h-11 rounded-full px-6")}
-          >
-            {t("signedOut.cta")}
-          </Link>
-        </section>
       );
     case "error":
       return (
@@ -90,75 +76,9 @@ export function AffiliateView() {
           </Button>
         </section>
       );
-    case "unregistered":
-      return (
-        <RegisterCard
-          onRegistered={(me) => setState({ kind: "ok", me })}
-          intro={<p className="text-sm text-muted-foreground">{t("register.body")}</p>}
-        />
-      );
-    case "ok": {
-      const { me } = state;
-      if (me.status === "rejected") {
-        return (
-          <RegisterCard
-            onRegistered={(next) => setState({ kind: "ok", me: next })}
-            intro={
-              <>
-                <p className="font-medium">{t("register.rejectedTitle")}</p>
-                <p className="text-sm text-muted-foreground">{t("register.rejectedBody")}</p>
-              </>
-            }
-          />
-        );
-      }
-      if (me.status === "pending") {
-        return (
-          <section className={CARD}>
-            <h2 className="text-xl font-semibold">{t("pending.title")}</h2>
-            <p className="mt-2 text-muted-foreground">{t("pending.body", { code: me.code })}</p>
-          </section>
-        );
-      }
-      return <Dashboard me={me} onChange={(next) => setState({ kind: "ok", me: next })} />;
-    }
+    case "ok":
+      return <Dashboard me={state.me} onChange={(next) => setState({ kind: "ok", me: next })} />;
   }
-}
-
-function RegisterCard({
-  onRegistered,
-  intro,
-}: {
-  onRegistered: (me: MeOutput) => void;
-  intro: React.ReactNode;
-}) {
-  const t = useTranslations("affiliate");
-  const [open, setOpen] = React.useState<boolean | null>(null);
-
-  // Registration can be switched off by the admin; the program endpoint is public.
-  React.useEffect(() => {
-    const ctrl = new AbortController();
-    affiliateApi
-      .program(ctrl.signal)
-      .then((p) => !ctrl.signal.aborted && setOpen(p.enabled))
-      // Unknown: show the form; the server still refuses if it is closed.
-      .catch(() => !ctrl.signal.aborted && setOpen(true));
-    return () => ctrl.abort();
-  }, []);
-
-  return (
-    <section className={cn(CARD, "space-y-5")}>
-      <div className="space-y-1">
-        <h2 className="text-xl font-semibold">{t("register.title")}</h2>
-        {intro}
-      </div>
-      {open === false ? (
-        <p className="text-muted-foreground">{t("closed")}</p>
-      ) : (
-        <RegisterForm onRegistered={onRegistered} />
-      )}
-    </section>
-  );
 }
 
 function CopyRow({ label, value }: { label: string; value: string }) {
@@ -190,7 +110,9 @@ function CopyRow({ label, value }: { label: string; value: string }) {
 function Dashboard({ me, onChange }: { me: MeOutput; onChange: (me: MeOutput) => void }) {
   const t = useTranslations("affiliate");
   const format = useFormatter();
+  const router = useRouter();
   const [editingBank, setEditingBank] = React.useState(false);
+  const [signingOut, setSigningOut] = React.useState(false);
   const idr = (n: number) => format.number(n, IDR_FORMAT);
   const date = (iso: string) => format.dateTime(new Date(iso), { dateStyle: "medium" });
   const link = me.link ?? `${SITE.url}/?kode=${encodeURIComponent(me.code)}`;
@@ -199,8 +121,28 @@ function Dashboard({ me, onChange }: { me: MeOutput; onChange: (me: MeOutput) =>
 
   const suspended = me.status === "suspended";
 
+  async function signOut() {
+    setSigningOut(true);
+    try {
+      await affiliateApi.signOut();
+      router.replace("/afiliasi/masuk");
+    } catch {
+      toast.error(t("signOutFailed"));
+      setSigningOut(false);
+    }
+  }
+
   return (
     <div className="space-y-6">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground">
+          {me.name} · <span className="font-mono">{me.username}</span>
+        </p>
+        <Button type="button" variant="outline" size="sm" onClick={signOut} disabled={signingOut}>
+          {signingOut && <Loader2Icon className="animate-spin" aria-hidden />}
+          {t("signOut")}
+        </Button>
+      </div>
       {suspended && (
         <section className={CARD} role="status">
           <h2 className="text-xl font-semibold">{t("suspended.title")}</h2>

@@ -1,46 +1,108 @@
 import type { Metadata } from "next";
-import { useTranslations } from "next-intl";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
+import { alt as ogAlt, size as ogSize } from "@/app/opengraph-image";
+import { AffiliateFaq } from "@/components/affiliate-landing/affiliate-faq";
+import { AffiliateFinalCta } from "@/components/affiliate-landing/affiliate-final-cta";
+import { AffiliateHero } from "@/components/affiliate-landing/affiliate-hero";
+import {
+  AffiliateAudience,
+  AffiliateExample,
+  AffiliatePayout,
+  AffiliateSteps,
+} from "@/components/affiliate-landing/affiliate-sections";
 import { SiteFooter } from "@/components/landing/site-footer";
 import { SiteHeader } from "@/components/landing/site-header";
-import { AffiliateView } from "./affiliate-view";
+import { AFFILIATE_FAQS, programValues } from "@/lib/affiliate-program";
+import { IDR_FORMAT } from "@/lib/payment-api";
+import { affiliateJsonLd, serializeJsonLd } from "@/lib/seo/json-ld";
+import { getProgramFacts } from "@/lib/server-api";
+import { SITE } from "@/lib/site";
+
+// Rendered per request, never at build time (the build cannot reach the API and would freeze the
+// fallback numbers). getProgramFacts' fetch is cached for an hour, but a failed fetch is not, so
+// real numbers stay cached and fallback numbers are retried on the next request.
+export const dynamic = "force-dynamic";
+
+const PATH = "/afiliasi";
+
+/** The site-wide share card from src/app/opengraph-image.tsx. */
+const OG_IMAGE = {
+  url: "/opengraph-image",
+  width: ogSize.width,
+  height: ogSize.height,
+  alt: ogAlt,
+};
+
+/** Live facts + the translator and formatted values every part of the page uses. */
+async function loadPage() {
+  const [facts, t, format, locale] = await Promise.all([
+    getProgramFacts(),
+    getTranslations("affiliateLanding"),
+    getFormatter(),
+    getLocale(),
+  ]);
+  const host = SITE.url.replace(/^https?:\/\//, "");
+  const values = programValues(
+    facts,
+    (n) => format.number(n, IDR_FORMAT),
+    `${host}/?kode=${t("steps.linkCode")}`,
+  );
+  return { facts, t, values, locale };
+}
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("metadata.affiliate");
+  const { t, values } = await loadPage();
+  const title = t("metaTitle", values);
+  const description = t("metaDescription", values);
   return {
-    title: t("title"),
-    description: t("description"),
-    alternates: { canonical: "/afiliasi" },
+    // Absolute: the brand is already in the title.
+    title: { absolute: title },
+    description,
+    alternates: { canonical: PATH },
+    openGraph: {
+      title,
+      description,
+      url: PATH,
+      type: "website",
+      // Setting openGraph here replaces the root one, so point back at the root share image.
+      images: [OG_IMAGE],
+    },
+    twitter: { card: "summary_large_image", title, description, images: [OG_IMAGE.url] },
   };
 }
 
-export default function AffiliatePage() {
-  const t = useTranslations("affiliate");
+export default async function AffiliateLandingPage() {
+  const { facts, t, values, locale } = await loadPage();
+  const faqs = AFFILIATE_FAQS.map((k) => ({
+    q: t(`faq.items.${k}.q`),
+    a: t(`faq.items.${k}.a`, values),
+  }));
+  const jsonLd = affiliateJsonLd({
+    locale,
+    path: PATH,
+    name: t("breadcrumb"),
+    title: t("metaTitle", values),
+    description: t("metaDescription", values),
+    homeLabel: t("breadcrumbHome"),
+    faqs,
+  });
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        // Built from our own message files and numbers; serializeJsonLd escapes `<`.
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+      />
       <SiteHeader />
-      <main className="relative overflow-clip">
-        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute -top-40 left-1/2 size-[36rem] -translate-x-1/2 rounded-full bg-primary/15 blur-3xl" />
-        </div>
-        <div className="mx-auto w-full max-w-3xl space-y-8 px-4 py-12 md:py-20">
-          <header>
-            <p className="text-sm font-semibold tracking-wide text-primary uppercase">
-              {t("eyebrow")}
-            </p>
-            <h1 className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">
-              {t.rich("title", {
-                highlight: (chunks) => (
-                  <span className="bg-linear-to-r from-primary via-highlight to-sunset bg-clip-text text-transparent">
-                    {chunks}
-                  </span>
-                ),
-              })}
-            </h1>
-            <p className="mt-4 max-w-xl leading-relaxed text-muted-foreground">{t("intro")}</p>
-          </header>
-          <AffiliateView />
-        </div>
+      <main>
+        <AffiliateHero values={values} enabled={facts.enabled} />
+        <AffiliateSteps values={values} />
+        <AffiliateExample values={values} />
+        <AffiliateAudience />
+        <AffiliatePayout />
+        <AffiliateFaq faqs={faqs} />
+        <AffiliateFinalCta enabled={facts.enabled} />
       </main>
       <SiteFooter />
     </>

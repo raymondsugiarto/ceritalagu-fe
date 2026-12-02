@@ -88,4 +88,26 @@ describe("landing sample players", () => {
       "Audio could not be played",
     );
   });
+
+  it("shows the first page of samples and reveals more on demand", async () => {
+    const many = Array.from({ length: 8 }, (_, i) => ({
+      id: String(i),
+      title: `Song ${i}`,
+      caption: "",
+      audio_url: `/${i}.mp3`,
+      duration_sec: 60,
+      lyrics: "",
+    }));
+    vi.mocked(sampleApi.list).mockResolvedValue(many);
+    await render();
+    expect(container.querySelectorAll("li")).toHaveLength(6);
+    expect(container.textContent).toContain("6 of 8 songs");
+
+    const more = Array.from(container.querySelectorAll("button")).find(
+      (b) => b.textContent === "Show more",
+    );
+    await act(async () => more?.click());
+    expect(container.querySelectorAll("li")).toHaveLength(8);
+    expect(container.textContent).toContain("Show less");
+  });
 });

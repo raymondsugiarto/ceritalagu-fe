@@ -15,6 +15,9 @@ const nextConfig: NextConfig = {
   // The admin prompt playground waits for the AI: lyrics often 30-90 s, a full song several minutes
   // (music provider timeout defaults to 300 s). The dev proxy's default is 30 s.
   experimental: { proxyTimeout: 360_000 },
+  // Server components fetch public data straight from the backend (src/lib/server-api.ts). Inline
+  // the target at build time: the Docker runner stage does not set API_PROXY_TARGET.
+  env: { API_PROXY_TARGET },
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${API_PROXY_TARGET}/api/:path*` }];
   },

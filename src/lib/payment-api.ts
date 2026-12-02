@@ -11,6 +11,8 @@ export interface PricingOutput {
   normal_price: number;
   /** What is charged without a voucher. */
   sale_price: number;
+  /** Lowest total a checkout may charge; older servers omit it. */
+  min_payable?: number;
   currency: string;
   /** false until DOKU is configured on the server. */
   enabled: boolean;

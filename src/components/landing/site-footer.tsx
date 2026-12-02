@@ -16,9 +16,15 @@ type LinkKey =
   | "signIn"
   | "terms"
   | "refund"
-  | "privacy";
+  | "privacy"
+  | "affiliateProgram"
+  | "affiliateSignUp"
+  | "affiliateSignIn";
 
-const COLUMNS: { key: "product" | "help" | "legal"; links: { href: string; key: LinkKey }[] }[] = [
+const COLUMNS: {
+  key: "product" | "help" | "legal" | "partner";
+  links: { href: string; key: LinkKey }[];
+}[] = [
   {
     key: "product",
     links: [
@@ -44,6 +50,14 @@ const COLUMNS: { key: "product" | "help" | "legal"; links: { href: string; key: 
       { href: "/syarat-dan-ketentuan#privasi", key: "privacy" },
     ],
   },
+  {
+    key: "partner",
+    links: [
+      { href: "/afiliasi", key: "affiliateProgram" },
+      { href: "/afiliasi/daftar", key: "affiliateSignUp" },
+      { href: "/afiliasi/masuk", key: "affiliateSignIn" },
+    ],
+  },
 ];
 
 /** Site footer: brand + CTA, link columns, legal bar. */
@@ -53,8 +67,9 @@ export function SiteFooter() {
   const tOcc = useTranslations("occasionPages");
   return (
     <footer className="border-t bg-muted/30">
-      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-10 px-4 py-14 md:grid-cols-[1.4fr_repeat(4,1fr)]">
-        <div className="col-span-2 max-w-xs space-y-4 md:col-span-1">
+      {/* Brand + 5 link columns: 2 per row on phones, 3 on tablets, one row from lg. */}
+      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-10 px-4 py-14 sm:grid-cols-3 lg:grid-cols-[1.4fr_repeat(5,1fr)]">
+        <div className="col-span-2 max-w-xs space-y-4 sm:col-span-3 lg:col-span-1">
           <Link href="/" aria-label={tc("homeAria")} className="inline-flex">
             <BrandLogo />
           </Link>

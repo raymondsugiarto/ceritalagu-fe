@@ -51,14 +51,66 @@ describe("affiliateApi", () => {
     expect((init as RequestInit).method).toBe("GET");
   });
 
-  it("register() posts to /affiliate and updateBank() puts to /affiliate/me/bank", async () => {
+  it("updateBank() puts to /affiliate/me/bank", async () => {
     const fetchFn = mockFetch({});
     const bank = { bank_name: "BCA", bank_account_number: "123456", bank_account_holder: "Rina" };
-    await affiliateApi.register({ code: "RINA", promo_channel: "", ...bank });
     await affiliateApi.updateBank(bank);
-    expect(new URL(fetchFn.mock.calls[0]![0] as string).pathname).toBe("/api/v1/affiliate");
-    expect((fetchFn.mock.calls[0]![1] as RequestInit).method).toBe("POST");
-    expect(new URL(fetchFn.mock.calls[1]![0] as string).pathname).toBe("/api/v1/affiliate/me/bank");
-    expect((fetchFn.mock.calls[1]![1] as RequestInit).method).toBe("PUT");
+    expect(new URL(fetchFn.mock.calls[0]![0] as string).pathname).toBe("/api/v1/affiliate/me/bank");
+    expect((fetchFn.mock.calls[0]![1] as RequestInit).method).toBe("PUT");
+  });
+
+  it("signUp() posts the application to /affiliate/sign-up", async () => {
+    const fetchFn = mockFetch({ status: "pending" });
+    const input = {
+      name: "Rina",
+      email: "rina@example.com",
+      phone: "08123456789",
+      username: "rina.k",
+      password: "secret-pass",
+      password_confirm: "secret-pass",
+      code: "RINA",
+      promo_channel: "",
+      bank_name: "BCA",
+      bank_account_number: "123456",
+      bank_account_holder: "Rina",
+    };
+    const out = await affiliateApi.signUp(input);
+    const [url, init] = fetchFn.mock.calls[0]!;
+    expect(new URL(url as string).pathname).toBe("/api/v1/affiliate/sign-up");
+    expect((init as RequestInit).method).toBe("POST");
+    expect(JSON.parse((init as RequestInit).body as string)).toEqual(input);
+    expect(out.status).toBe("pending");
+  });
+
+  it("signIn() posts credentials to /affiliate/sign-in and returns the dashboard data", async () => {
+    const fetchFn = mockFetch({ id: "1", status: "active", commissions: [], payouts: [] });
+    const me = await affiliateApi.signIn({ username: "rina.k", password: "secret-pass" });
+    const [url, init] = fetchFn.mock.calls[0]!;
+    expect(new URL(url as string).pathname).toBe("/api/v1/affiliate/sign-in");
+    expect((init as RequestInit).method).toBe("POST");
+    expect(JSON.parse((init as RequestInit).body as string)).toEqual({
+      username: "rina.k",
+      password: "secret-pass",
+    });
+    expect(me.status).toBe("active");
+  });
+
+  it("signOut() posts to /affiliate/sign-out", async () => {
+    const fetchFn = mockFetch(null);
+    await affiliateApi.signOut();
+    const [url, init] = fetchFn.mock.calls[0]!;
+    expect(new URL(url as string).pathname).toBe("/api/v1/affiliate/sign-out");
+    expect((init as RequestInit).method).toBe("POST");
+  });
+});
+
+describe("affiliateAdminApi.setPassword", () => {
+  it("posts the new password to the admin route", async () => {
+    const fetchFn = mockFetch(null);
+    await affiliateAdminApi.setPassword("a/1", "new-secret-1");
+    const [url, init] = fetchFn.mock.calls[0]!;
+    expect(new URL(url as string).pathname).toBe("/api/v1/admin/affiliates/a%2F1/password");
+    expect((init as RequestInit).method).toBe("POST");
+    expect(JSON.parse((init as RequestInit).body as string)).toEqual({ password: "new-secret-1" });
   });
 });

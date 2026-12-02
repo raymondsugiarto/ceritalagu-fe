@@ -56,8 +56,8 @@ export function SettingsDialog({ settings, open, onOpenChange, onSaved }: Settin
     setServerError(null);
     reset({
       enabled: settings?.enabled ?? true,
-      default_commission_percent: String(settings?.default_commission_percent ?? 10),
-      default_discount_amount: String(settings?.default_discount_amount ?? 10000),
+      default_commission_percent: String(settings?.default_commission_percent ?? 20),
+      default_discount_amount: String(settings?.default_discount_amount ?? 15000),
     });
   }, [open, settings, reset]);
 

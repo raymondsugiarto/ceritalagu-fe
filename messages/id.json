@@ -50,10 +50,12 @@
     "job": "Membuat Lagu",
     "song": "Lagumu",
     "login": "Masuk",
-    "affiliate": {
-      "title": "Program Afiliasi",
-      "description": "Bagikan kode Cerita Lagu kamu, pembeli dapat potongan harga, kamu dapat komisi dari setiap lagu yang dibayar."
+    "affiliateSignUp": {
+      "title": "Daftar Afiliasi",
+      "description": "Daftar jadi afiliasi Cerita Lagu: pilih kode, isi rekening, dan mulai dapat komisi dari setiap lagu yang dibayar."
     },
+    "affiliateSignIn": "Masuk Afiliasi",
+    "affiliateDashboard": "Dashboard Afiliasi",
     "contact": {
       "title": "Hubungi Kami",
       "description": "Kirim pertanyaan, masukan, atau kendala pesanan ke tim Cerita Lagu."
@@ -155,7 +157,10 @@
       "noAudio": "Browsermu tidak mendukung pemutar audio.",
       "playError": "Audio tidak dapat diputar. Coba lagi.",
       "loadError": "Contoh lagu belum bisa dimuat.",
-      "retry": "Coba lagi"
+      "retry": "Coba lagi",
+      "showMore": "Tampilkan lebih banyak",
+      "showLess": "Tampilkan lebih sedikit",
+      "shownCount": "{shown} dari {total} lagu"
     },
     "testimonials": {
       "eyebrow": "Inspirasi cerita",
@@ -261,7 +266,8 @@
       "columns": {
         "product": "Produk",
         "help": "Bantuan",
-        "legal": "Legal"
+        "legal": "Legal",
+        "partner": "Kerja Sama"
       },
       "links": {
         "create": "Buat Lagu",
@@ -273,7 +279,10 @@
         "signIn": "Masuk",
         "terms": "Syarat & Ketentuan",
         "refund": "Kebijakan Pengembalian Dana",
-        "privacy": "Data Pribadi"
+        "privacy": "Data Pribadi",
+        "affiliateProgram": "Program Afiliasi",
+        "affiliateSignUp": "Daftar Afiliasi",
+        "affiliateSignIn": "Masuk Afiliasi"
       },
       "copyright": "© {year} Cerita Lagu. Dibuat dengan ❤️ di Indonesia.",
       "payment": "Pembayaran aman diproses oleh Sistem Pembayaran Terpercaya"
@@ -452,7 +461,10 @@
       "finishing": {
         "label": "Sentuhan akhir",
         "detail": "Menyiapkan preview sampai reff pertama untukmu",
-        "tips": ["Merapikan suara…", "Hampir selesai…"]
+        "tips": [
+          "Merapikan suara…",
+          "Hampir selesai…"
+        ]
       }
     },
     "preparingTip": "Menyiapkan studio untuk lagumu…",
@@ -649,28 +661,35 @@
     }
   },
   "affiliate": {
-    "eyebrow": "Afiliasi",
-    "title": "Ajak teman, <highlight>dapat komisi</highlight>",
-    "intro": "Daftar, dapatkan kode khusus, lalu bagikan. Pembeli dapat potongan harga, kamu dapat persentase dari setiap lagu yang dibayar dengan kodemu.",
-    "how1": "Daftar dan isi rekening untuk pencairan.",
-    "how2": "Kami tinjau, lalu kodemu aktif.",
-    "how3": "Komisi ditransfer manual ke rekeningmu.",
     "loading": "Memuat…",
     "loadFailed": "Data afiliasi belum bisa dimuat. Coba lagi sebentar lagi.",
     "retry": "Coba lagi",
-    "signedOut": {
-      "title": "Masuk untuk mulai",
-      "body": "Masuk dengan akun Cerita Lagu kamu untuk mendaftar atau melihat dashboard afiliasi.",
-      "cta": "Masuk"
+    "signOut": "Keluar",
+    "signOutFailed": "Belum bisa keluar. Coba lagi.",
+    "dashboard": {
+      "eyebrow": "Afiliasi",
+      "title": "Dashboard <highlight>afiliasi</highlight>",
+      "intro": "Pantau penjualan, komisi, dan transfer dari kodemu."
     },
-    "closed": "Pendaftaran afiliasi sedang ditutup. Silakan kembali lagi nanti.",
-    "register": {
-      "title": "Daftar jadi afiliasi",
-      "body": "Semua kolom wajib diisi kecuali tempat promosi.",
-      "rejectedTitle": "Pendaftaran sebelumnya tidak disetujui",
-      "rejectedBody": "Kamu bisa mendaftar lagi dengan data yang diperbarui.",
+    "signUp": {
+      "eyebrow": "Afiliasi",
+      "title": "Daftar jadi <highlight>afiliasi</highlight>",
+      "body": "Semua kolom wajib diisi kecuali tempat promosi. Kami meninjau pendaftaranmu dalam 1×24 jam.",
+      "closed": "Pendaftaran afiliasi sedang ditutup. Silakan kembali lagi nanti.",
+      "accountTitle": "Akun",
+      "codeTitle": "Kode afiliasi",
+      "name": "Nama lengkap",
+      "email": "Email",
+      "phone": "Nomor HP",
+      "phonePlaceholder": "0812 3456 7890",
+      "username": "Username",
+      "usernameHint": "3 sampai 30 karakter: huruf kecil, angka, titik (.) atau garis bawah (_). Dipakai untuk masuk.",
+      "usernamePlaceholder": "rina.k",
+      "password": "Password",
+      "passwordHint": "8 sampai 72 karakter.",
+      "passwordConfirm": "Ulangi password",
       "code": "Kode yang diinginkan",
-      "codeHint": "3 sampai 30 huruf, angka, strip (-) atau garis bawah (_).",
+      "codeHint": "Kode yang diketik pembeli. 3 sampai 30 huruf, angka, strip (-) atau garis bawah (_).",
       "codePlaceholder": "RINA",
       "channel": "Tempat promosi (opsional)",
       "channelPlaceholder": "Contoh: Instagram @rina",
@@ -682,17 +701,43 @@
       "numberHint": "Hanya angka. Disimpan aman dan hanya tampil sebagian.",
       "submit": "Kirim pendaftaran",
       "submitting": "Mengirim…",
-      "failed": "Pendaftaran belum berhasil dikirim. Coba lagi."
+      "failed": "Pendaftaran belum berhasil dikirim. Coba lagi.",
+      "haveAccount": "Sudah punya akun?",
+      "signInLink": "Masuk",
+      "sentTitle": "Pendaftaran terkirim",
+      "sentBody": "Pendaftaran terkirim. Kami akan meninjau dalam 1×24 jam.",
+      "sentCta": "Masuk"
+    },
+    "signIn": {
+      "eyebrow": "Afiliasi",
+      "title": "Masuk <highlight>afiliasi</highlight>",
+      "body": "Masuk dengan username dan password afiliasimu.",
+      "username": "Username",
+      "password": "Password",
+      "submit": "Masuk",
+      "submitting": "Masuk…",
+      "pending": "Pendaftaran kamu masih ditinjau.",
+      "rejected": "Pendaftaran kamu ditolak.",
+      "invalid": "Username atau password salah.",
+      "failed": "Belum bisa masuk. Coba lagi.",
+      "noAccount": "Belum punya akun?",
+      "signUpLink": "Daftar jadi afiliasi",
+      "forgot": "Lupa password? Hubungi kami untuk mengaturnya ulang."
     },
     "validation": {
+      "nameRequired": "Nama wajib diisi.",
+      "emailValid": "Masukkan email yang valid.",
+      "phoneFormat": "Nomor HP belum benar (contoh: 0812 3456 7890).",
+      "usernameFormat": "Gunakan 3 sampai 30 huruf kecil, angka, titik (.) atau garis bawah (_).",
+      "passwordMin": "Password minimal 8 karakter.",
+      "passwordMax": "Password maksimal 72 karakter.",
+      "passwordMismatch": "Password tidak sama.",
+      "usernameRequired": "Username wajib diisi.",
+      "passwordRequired": "Password wajib diisi.",
       "codeFormat": "Gunakan 3 sampai 30 huruf, angka, strip (-) atau garis bawah (_).",
       "bankNameRequired": "Nama bank wajib diisi.",
       "holderRequired": "Nama pemilik rekening wajib diisi.",
       "numberDigits": "Nomor rekening harus 5 sampai 20 angka."
-    },
-    "pending": {
-      "title": "Pendaftaran kamu sedang ditinjau",
-      "body": "Kami akan mengaktifkan kode {code} setelah pendaftaranmu disetujui."
     },
     "suspended": {
       "title": "Akun afiliasi dinonaktifkan",
@@ -730,9 +775,144 @@
       "save": "Simpan rekening",
       "saving": "Menyimpan…",
       "cancel": "Batal",
-      "saved": "Rekening diperbarui. Kami mengirim email konfirmasi ke akunmu.",
+      "saved": "Rekening diperbarui. Kami mengirim email konfirmasi ke emailmu.",
       "failed": "Rekening belum bisa disimpan. Coba lagi.",
-      "numberNew": "Nomor rekening baru"
+      "numberNew": "Nomor rekening baru",
+      "name": "Nama bank",
+      "holder": "Nama pemilik rekening"
+    }
+  },
+  "affiliateLanding": {
+    "metaTitle": "Program Afiliasi Cerita Lagu: Komisi {percent}% per Lagu",
+    "metaDescription": "Bagikan kode afiliasi Cerita Lagu: pembeli hemat {discount}, kamu dapat komisi {percent}% dari setiap lagu yang dibayar. Daftar gratis, ditinjau dalam 1×24 jam.",
+    "breadcrumbHome": "Beranda",
+    "breadcrumb": "Program Afiliasi",
+    "hero": {
+      "eyebrow": "Program Afiliasi",
+      "title": "Program Afiliasi Cerita Lagu: <highlight>komisi {percent}%</highlight> dari setiap lagu",
+      "body": "Bagikan kode afiliasimu ke teman, keluarga, atau pengikutmu. Mereka dapat potongan {discount} saat membeli lagu, dan kamu dapat komisi dari setiap lagu yang dibayar dengan kodemu.",
+      "ctaSignUp": "Daftar Afiliasi",
+      "ctaSignIn": "Masuk ke dashboard afiliasi",
+      "closed": "Pendaftaran afiliasi sedang ditutup. Afiliasi yang sudah terdaftar tetap bisa masuk ke dashboard.",
+      "facts": {
+        "commission": "Komisi {percent}% per lagu",
+        "discount": "Pembeli hemat {discount}",
+        "review": "Ditinjau dalam 1×24 jam"
+      }
+    },
+    "summary": {
+      "title": "Sekilas tentang program ini",
+      "body": "Afiliasi Cerita Lagu mendapat komisi {percent}% dari setiap pembelian lagu yang memakai kode afiliasinya. Pembeli yang memakai kode itu mendapat potongan {discount} dari harga lagu {price}. Pendaftaran gratis dan ditinjau dalam 1×24 jam. Komisi dibayar lewat transfer bank manual, dan riwayatnya bisa dilihat di dashboard afiliasi."
+    },
+    "steps": {
+      "eyebrow": "Cara kerja",
+      "title": "Tiga langkah untuk mulai",
+      "items": {
+        "signUp": {
+          "title": "Daftar dan pilih kodemu",
+          "body": "Isi formulir pendaftaran: username untuk masuk, kode afiliasi yang akan diketik pembeli, dan rekening untuk menerima komisi. Kami meninjau pendaftaranmu dalam 1×24 jam."
+        },
+        "share": {
+          "title": "Bagikan kode atau link",
+          "body": "Bagikan kodemu, atau link {link}. Link itu otomatis mengisi kodemu di kolom voucher saat pembeli membayar."
+        },
+        "earn": {
+          "title": "Komisi tercatat otomatis",
+          "body": "Setiap lagu yang dibayar dengan kodemu tercatat di dashboard, dengan komisi {percent}% dari jumlah yang dibayar pembeli."
+        }
+      },
+      "linkCode": "KODEMU"
+    },
+    "example": {
+      "eyebrow": "Contoh perhitungan",
+      "title": "Begini komisi dihitung",
+      "intro": "Contoh di bawah memakai harga dan potongan yang berlaku sekarang.",
+      "rows": {
+        "price": "Harga lagu",
+        "discount": "Potongan dari kode afiliasi",
+        "paid": "Dibayar pembeli",
+        "commission": "Komisimu ({percent}%)",
+        "tenSales": "Contoh untuk 10 lagu terjual"
+      },
+      "sentence": "Contoh: harga lagu {price}, pembeli memakai kodemu dan membayar {paid}. Komisimu {percent}% dari {paid}, yaitu {commission}. Kalau 10 lagu terjual dengan kodemu, komisinya {tenSales}.",
+      "note": "Ini hanya contoh cara menghitung, bukan jaminan penghasilan. Komisi dihitung dari jumlah yang benar-benar dibayar pembeli dan dibulatkan ke bawah ke rupiah penuh."
+    },
+    "audience": {
+      "eyebrow": "Cocok untuk",
+      "title": "Siapa yang cocok jadi afiliasi?",
+      "items": {
+        "creators": {
+          "title": "Kreator konten",
+          "body": "Kamu suka berbagi ide kado, cerita keluarga, atau momen spesial di media sosial."
+        },
+        "vendors": {
+          "title": "Vendor acara dan kado",
+          "body": "Wedding organizer, EO, toko bunga, atau penjual hampers yang ingin menawarkan hadiah yang lebih personal."
+        },
+        "community": {
+          "title": "Komunitas dan musisi",
+          "body": "Guru musik, penyanyi, atau pengurus komunitas yang sering ditanya soal lagu untuk acara."
+        },
+        "friends": {
+          "title": "Teman yang suka merekomendasikan",
+          "body": "Kamu sudah pernah membuat lagu di Cerita Lagu dan senang menceritakannya ke orang lain."
+        }
+      }
+    },
+    "payout": {
+      "eyebrow": "Pembayaran komisi",
+      "title": "Bagaimana komisi dibayar?",
+      "items": {
+        "recorded": "Komisi tercatat saat pembayaran pembeli berhasil, dengan persentase yang berlaku pada saat itu.",
+        "transfer": "Komisi dibayar lewat transfer bank manual ke rekening yang kamu daftarkan.",
+        "history": "Riwayat komisi dan transfer bisa kamu lihat kapan saja di dashboard afiliasi.",
+        "bank": "Rekening bisa diubah dari dashboard. Nomor rekening hanya ditampilkan sebagian."
+      }
+    },
+    "faq": {
+      "eyebrow": "FAQ",
+      "title": "Pertanyaan seputar program afiliasi",
+      "items": {
+        "who": {
+          "q": "Siapa yang bisa ikut program afiliasi Cerita Lagu?",
+          "a": "Siapa saja yang ingin merekomendasikan Cerita Lagu, misalnya kreator konten, vendor acara, atau teman yang sering ditanya ide kado. Kamu cukup mengisi formulir pendaftaran dan punya rekening bank untuk menerima komisi."
+        },
+        "review": {
+          "q": "Berapa lama pendaftaran ditinjau?",
+          "a": "Tim Cerita Lagu meninjau setiap pendaftaran dalam 1×24 jam. Setelah disetujui, kamu bisa masuk dengan username dan password yang kamu buat, dan kodemu langsung bisa dipakai pembeli."
+        },
+        "commission": {
+          "q": "Berapa komisi afiliasi Cerita Lagu?",
+          "a": "Afiliasi Cerita Lagu mendapat komisi {percent}% dari jumlah yang dibayar pembeli untuk setiap lagu yang dibeli dengan kode afiliasinya. Persentase dicatat saat pembayaran berhasil, jadi perubahan persentase nanti tidak mengubah komisi yang sudah tercatat."
+        },
+        "payout": {
+          "q": "Kapan dan bagaimana komisi dibayar?",
+          "a": "Komisi dibayar lewat transfer bank manual ke rekening yang kamu daftarkan. Setiap komisi dan transfer tercatat di dashboard afiliasi, jadi kamu bisa melihat mana yang belum dan sudah dibayar."
+        },
+        "discount": {
+          "q": "Apakah pembeli dapat potongan harga?",
+          "a": "Ya. Pembeli yang memakai kode afiliasi mendapat potongan {discount} dari harga lagu. Pembeli yang sama boleh memakai kode itu lagi untuk lagu berikutnya."
+        },
+        "ownCode": {
+          "q": "Bolehkah saya memakai kode afiliasi saya sendiri?",
+          "a": "Tidak. Kode afiliasi tidak bisa dipakai untuk pembelianmu sendiri. Kode ditolak jika email atau nomor HP pembeli sama dengan milik afiliasinya."
+        },
+        "username": {
+          "q": "Apa beda username dan kode afiliasi?",
+          "a": "Username dipakai untuk masuk ke dashboard afiliasi dan tidak dilihat pembeli. Kode afiliasi adalah kode yang diketik pembeli di kolom voucher saat membayar. Keduanya dipilih terpisah saat mendaftar dan boleh berbeda."
+        },
+        "cost": {
+          "q": "Apakah ada biaya untuk bergabung?",
+          "a": "Tidak. Pendaftaran program afiliasi Cerita Lagu gratis dan tanpa target penjualan."
+        }
+      }
+    },
+    "finalCta": {
+      "title": "Siap mulai berbagi?",
+      "body": "Daftar sekarang, pilih kodemu, lalu bagikan ke orang-orang yang sedang mencari hadiah yang berkesan.",
+      "bodyClosed": "Pendaftaran afiliasi sedang ditutup. Afiliasi yang sudah terdaftar tetap bisa masuk ke dashboard.",
+      "cta": "Daftar Afiliasi",
+      "ctaSignIn": "Masuk Afiliasi"
     }
   },
   "contact": {
@@ -919,6 +1099,9 @@
     "login_required": "Silakan masuk terlebih dahulu.",
     "affiliate_code_taken": "Kode ini sudah dipakai, pilih kode lain.",
     "affiliate_exists": "Kamu sudah terdaftar sebagai afiliasi.",
+    "affiliate_pending": "Pendaftaran kamu masih ditinjau.",
+    "affiliate_rejected": "Pendaftaran kamu ditolak.",
+    "affiliate_username_taken": "Username sudah dipakai.",
     "affiliate_registration_closed": "Pendaftaran afiliasi sedang ditutup.",
     "affiliate_self_use": "Kode ini milikmu sendiri, tidak bisa dipakai.",
     "too_many_attempts": "Terlalu banyak percobaan. Coba lagi sebentar lagi.",

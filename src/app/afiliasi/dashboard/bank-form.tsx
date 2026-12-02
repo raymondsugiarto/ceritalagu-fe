@@ -24,7 +24,9 @@ function createSchema(t: T) {
     bank_account_number: z
       .string()
       .trim()
-      .regex(/^[0-9]{5,20}$/, t("validation.numberDigits")),
+      // Spaces and dashes are allowed when typing; the stripped digits are what gets sent.
+      .refine((v) => /^[0-9]{5,20}$/.test(v.replace(/[\s-]/g, "")), t("validation.numberDigits"))
+      .transform((v) => v.replace(/[\s-]/g, "")),
   });
 }
 
@@ -77,7 +79,7 @@ export function BankForm({ me, onSaved, onCancel }: BankFormProps) {
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <Label htmlFor="bank-name">{t("register.bankName")}</Label>
+          <Label htmlFor="bank-name">{t("bank.name")}</Label>
           <Input
             id="bank-name"
             maxLength={100}
@@ -88,7 +90,7 @@ export function BankForm({ me, onSaved, onCancel }: BankFormProps) {
           <FieldError id="bank-name-error">{errors.bank_name?.message}</FieldError>
         </div>
         <div className="space-y-2">
-          <Label htmlFor="bank-holder">{t("register.holder")}</Label>
+          <Label htmlFor="bank-holder">{t("bank.holder")}</Label>
           <Input
             id="bank-holder"
             autoComplete="off"

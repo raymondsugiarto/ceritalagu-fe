@@ -15,6 +15,12 @@ export interface Totals {
 
 export interface AdminAffiliateOutput {
   id: string;
+  /** The affiliate's own account (sign-up). */
+  username: string;
+  name: string;
+  email: string;
+  phone: string;
+  /** A linked customer account from the old flow; empty for new sign-ups. */
   user_id: string;
   user_name: string;
   user_email: string;
@@ -121,6 +127,8 @@ export interface MePayout {
 
 export interface MeOutput {
   id: string;
+  username: string;
+  name: string;
   status: AffiliateStatus;
   /** The voucher code once active, else the requested one. */
   code: string;
@@ -138,7 +146,13 @@ export interface MeOutput {
   payouts: MePayout[];
 }
 
-export interface RegisterInput {
+export interface SignUpInput {
+  name: string;
+  email: string;
+  phone: string;
+  username: string;
+  password: string;
+  password_confirm: string;
   code: string;
   promo_channel: string;
   bank_name: string;
@@ -146,7 +160,16 @@ export interface RegisterInput {
   bank_account_holder: string;
 }
 
-export type UpdateBankInput = Omit<RegisterInput, "code" | "promo_channel">;
+export interface SignInInput {
+  username: string;
+  password: string;
+}
+
+export interface UpdateBankInput {
+  bank_name: string;
+  bank_account_number: string;
+  bank_account_holder: string;
+}
 
 const noToken = { token: null };
 const base = (id: string) => `/admin/affiliates/${encodeURIComponent(id)}`;
@@ -210,6 +233,11 @@ export const affiliateAdminApi = {
     return res.bank_account_number;
   },
 
+  /** Admin resets a forgotten password. Ends every session of that affiliate. */
+  async setPassword(id: string, password: string): Promise<string> {
+    return (await api.post(`${base(id)}/password`, { password }, noToken)).message;
+  },
+
   async getSettings(signal?: AbortSignal): Promise<ProgramSettings> {
     return unwrap(
       await api.get<ProgramSettings>("/admin/affiliate-settings", { signal, ...noToken }),
@@ -227,13 +255,28 @@ export const affiliateApi = {
     return unwrap(await api.get<ProgramSettings>("/affiliate/program", { signal, ...noToken }));
   },
 
-  /** 401 when signed out, 404 (`NOT_FOUND`) when the customer has not registered. */
+  /** 401 (`login_required`) when signed out. */
   async me(signal?: AbortSignal): Promise<MeOutput> {
     return unwrap(await api.get<MeOutput>("/affiliate/me", { signal, ...noToken }));
   },
 
-  async register(input: RegisterInput): Promise<MeOutput> {
-    return unwrap(await api.post<MeOutput>("/affiliate", input, noToken));
+  /** Public. The application waits for admin review; nothing is signed in yet. */
+  async signUp(input: SignUpInput): Promise<{ status: AffiliateStatus }> {
+    return unwrap(
+      await api.post<{ status: AffiliateStatus }>("/affiliate/sign-up", input, noToken),
+    );
+  },
+
+  /**
+   * Sets the `affiliate_session` cookie. 403 with reason `affiliate_pending` or
+   * `affiliate_rejected` (admin note in `errors[field=note]`), 401 `invalid_credentials`.
+   */
+  async signIn(input: SignInInput): Promise<MeOutput> {
+    return unwrap(await api.post<MeOutput>("/affiliate/sign-in", input, noToken));
+  },
+
+  async signOut(): Promise<void> {
+    await api.post("/affiliate/sign-out", undefined, noToken);
   },
 
   async updateBank(input: UpdateBankInput): Promise<MeOutput> {

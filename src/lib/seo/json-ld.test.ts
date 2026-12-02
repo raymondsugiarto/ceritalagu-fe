@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { landingJsonLd, occasionJsonLd, serializeJsonLd } from "./json-ld";
+import { affiliateJsonLd, landingJsonLd, occasionJsonLd, serializeJsonLd } from "./json-ld";
 
 const input = {
   locale: "id",
@@ -79,5 +79,55 @@ describe("occasionJsonLd", () => {
   it("includes the page FAQ", () => {
     const faq = graph.find((n) => n["@type"] === "FAQPage");
     expect((faq?.mainEntity as unknown[]).length).toBe(1);
+  });
+});
+
+describe("affiliateJsonLd", () => {
+  const faqs = [
+    { q: "Siapa yang bisa ikut?", a: "Siapa saja." },
+    { q: "Berapa komisinya?", a: "20%." },
+    { q: "Kapan dibayar?", a: "Transfer manual." },
+  ];
+  const graph = affiliateJsonLd({
+    path: "/afiliasi",
+    name: "Program Afiliasi",
+    title: "Program Afiliasi Cerita Lagu",
+    description: "Komisi 20% dari setiap lagu yang dibayar.",
+    homeLabel: "Beranda",
+    faqs,
+  })["@graph"] as Record<string, unknown>[];
+  const byType = (t: string) => graph.find((n) => n["@type"] === t) as Record<string, unknown>;
+
+  it("has WebPage, BreadcrumbList and FAQPage nodes", () => {
+    expect(graph.map((n) => n["@type"])).toEqual(["WebPage", "BreadcrumbList", "FAQPage"]);
+  });
+
+  it("puts every FAQ in the FAQPage", () => {
+    const entities = byType("FAQPage").mainEntity as { name: string }[];
+    expect(entities).toHaveLength(faqs.length);
+    expect(entities[0]).toEqual({
+      "@type": "Question",
+      name: "Siapa yang bisa ikut?",
+      acceptedAnswer: { "@type": "Answer", text: "Siapa saja." },
+    });
+  });
+
+  it("builds the breadcrumb Beranda › Program Afiliasi", () => {
+    const crumbs = byType("BreadcrumbList").itemListElement as {
+      name: string;
+      position: number;
+      item: string;
+    }[];
+    expect(crumbs.map((c) => c.name)).toEqual(["Beranda", "Program Afiliasi"]);
+    expect(crumbs.map((c) => c.position)).toEqual([1, 2]);
+    expect(crumbs[1]?.item).toMatch(/\/afiliasi$/);
+  });
+
+  it("links the WebPage to the site, breadcrumb and FAQ", () => {
+    const page = byType("WebPage");
+    expect(page.name).toBe("Program Afiliasi Cerita Lagu");
+    expect(page.inLanguage).toBe("id-ID");
+    expect(page.breadcrumb).toEqual({ "@id": expect.stringMatching(/\/afiliasi#breadcrumb$/) });
+    expect(page.mainEntity).toEqual({ "@id": expect.stringMatching(/\/afiliasi#faq$/) });
   });
 });

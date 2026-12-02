@@ -144,6 +144,60 @@ export function occasionJsonLd(input: OccasionJsonLdInput) {
   };
 }
 
+export interface AffiliateJsonLdInput {
+  /** App locale of the copy (`id` default, `en`). */
+  locale?: string;
+  /** Site-relative path: /afiliasi. */
+  path: string;
+  /** Short name shown in the breadcrumb, e.g. "Program Afiliasi". */
+  name: string;
+  title: string;
+  description: string;
+  homeLabel: string;
+  faqs: { q: string; a: string }[];
+}
+
+/** Affiliate landing page: WebPage + BreadcrumbList + FAQPage, tied to the site graph. */
+export function affiliateJsonLd(input: AffiliateJsonLdInput) {
+  const url = `${SITE.url}${input.path}`;
+  const inLanguage = input.locale === "en" ? "en" : "id-ID";
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${url}#webpage`,
+        url,
+        name: input.title,
+        description: input.description,
+        inLanguage,
+        isPartOf: { "@id": SITE_ID },
+        publisher: { "@id": ORG_ID },
+        breadcrumb: { "@id": `${url}#breadcrumb` },
+        mainEntity: { "@id": `${url}#faq` },
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${url}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: input.homeLabel, item: `${SITE.url}/` },
+          { "@type": "ListItem", position: 2, name: input.name, item: url },
+        ],
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${url}#faq`,
+        inLanguage,
+        mainEntity: input.faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+  };
+}
+
 /** JSON for a <script type="application/ld+json">, with `<` escaped so text cannot close the tag. */
 export function serializeJsonLd(data: unknown): string {
   return JSON.stringify(data).replace(/</g, "\\u003c");

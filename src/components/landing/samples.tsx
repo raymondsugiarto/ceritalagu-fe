@@ -2,11 +2,14 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { HeadphonesIcon, Music2Icon, PauseIcon, PlayIcon } from "lucide-react";
+import { ChevronDownIcon, HeadphonesIcon, Music2Icon, PauseIcon, PlayIcon } from "lucide-react";
 import { sampleApi, type SampleOutput } from "@/lib/playground-api";
 import { formatClock } from "@/lib/lyrics";
 import { Equalizer } from "./equalizer";
 import { SectionHeading } from "./how-it-works";
+
+/** Samples shown at first, and how many more each "show more" click adds. */
+export const SAMPLES_PAGE = 6;
 
 export function Samples() {
   const t = useTranslations("landing.samples");
@@ -14,6 +17,7 @@ export function Samples() {
     { kind: "loading" } | { kind: "loaded"; samples: SampleOutput[] } | { kind: "error" }
   >({ kind: "loading" });
   const [attempt, setAttempt] = React.useState(0);
+  const [visible, setVisible] = React.useState(SAMPLES_PAGE);
   const playingRef = React.useRef<HTMLAudioElement | null>(null);
 
   React.useEffect(() => {
@@ -33,7 +37,7 @@ export function Samples() {
     return null;
 
   return (
-    <section id="contoh-lagu" className="scroll-mt-20 py-20 md:py-28">
+    <section id="contoh-lagu" className="scroll-mt-20 py-16 md:py-24">
       <div className="mx-auto max-w-6xl px-4">
         <SectionHeading eyebrow={t("eyebrow")} title={t("title")} description={t("description")} />
         {state.kind === "error" ? (
@@ -51,19 +55,54 @@ export function Samples() {
             </button>
           </div>
         ) : (
-          <ul className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {state.samples.map((sample) => (
-              <li key={sample.id}>
-                <SamplePlayer
-                  sample={sample}
-                  onPlay={(audio) => {
-                    if (playingRef.current !== audio) playingRef.current?.pause();
-                    playingRef.current = audio;
-                  }}
-                />
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {state.samples.slice(0, visible).map((sample) => (
+                <li key={sample.id}>
+                  <SamplePlayer
+                    sample={sample}
+                    onPlay={(audio) => {
+                      if (playingRef.current !== audio) playingRef.current?.pause();
+                      playingRef.current = audio;
+                    }}
+                  />
+                </li>
+              ))}
+            </ul>
+            {state.samples.length > SAMPLES_PAGE && (
+              <div className="mt-8 flex flex-col items-center gap-2">
+                <p className="text-xs text-muted-foreground">
+                  {t("shownCount", {
+                    shown: Math.min(visible, state.samples.length),
+                    total: state.samples.length,
+                  })}
+                </p>
+                {visible < state.samples.length ? (
+                  <button
+                    type="button"
+                    onClick={() => setVisible((value) => value + SAMPLES_PAGE)}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-5 py-2 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  >
+                    {t("showMore")}
+                    <ChevronDownIcon className="size-4" aria-hidden />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setVisible(SAMPLES_PAGE);
+                      document
+                        .getElementById("contoh-lagu")
+                        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                    }}
+                    className="cursor-pointer text-sm font-medium text-primary underline underline-offset-4"
+                  >
+                    {t("showLess")}
+                  </button>
+                )}
+              </div>
+            )}
+          </>
         )}
       </div>
     </section>
@@ -103,20 +142,22 @@ function SamplePlayer({
   }
 
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-3xl border bg-card shadow-sm transition-shadow hover:shadow-lg">
-      <div className="relative overflow-hidden bg-linear-to-br from-primary to-highlight p-5 text-primary-foreground">
-        <Music2Icon className="absolute -top-5 -right-4 size-32 rotate-12 opacity-15" aria-hidden />
+    <article className="flex h-full flex-col overflow-hidden rounded-2xl border bg-card shadow-sm transition-shadow hover:shadow-lg">
+      <div className="relative overflow-hidden bg-linear-to-br from-primary to-highlight px-4 py-3.5 text-primary-foreground">
+        <Music2Icon className="absolute -top-4 -right-3 size-20 rotate-12 opacity-15" aria-hidden />
         <div className="relative flex items-center justify-between gap-3">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-foreground/15 px-3 py-1 text-xs font-medium">
             <HeadphonesIcon className="size-3.5" aria-hidden />
             {t("sampleLabel")}
           </span>
-          <Equalizer bars={7} tone="inverse" paused={!playing} className="h-6 opacity-80" />
+          <Equalizer bars={7} tone="inverse" paused={!playing} className="h-5 opacity-80" />
         </div>
-        <h3 className="relative mt-8 text-xl font-bold break-words">{sample.title}</h3>
-        {sample.caption && <p className="relative mt-1 text-sm opacity-85">{sample.caption}</p>}
+        <h3 className="relative mt-3 line-clamp-2 text-lg font-bold break-words">{sample.title}</h3>
+        {sample.caption && (
+          <p className="relative mt-0.5 line-clamp-1 text-sm opacity-85">{sample.caption}</p>
+        )}
       </div>
-      <div className="flex flex-1 items-center gap-4 p-5">
+      <div className="flex flex-1 items-center gap-3 px-4 py-3">
         <audio
           ref={audioRef}
           src={sample.audio_url}
@@ -141,7 +182,7 @@ function SamplePlayer({
           type="button"
           onClick={() => void toggle()}
           aria-label={t(playing ? "pause" : "play", { title: sample.title })}
-          className="flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/20 transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-95"
+          className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/20 transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-95"
         >
           {playing ? (
             <PauseIcon className="size-5 fill-current" aria-hidden />

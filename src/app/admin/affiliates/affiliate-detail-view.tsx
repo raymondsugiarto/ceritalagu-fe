@@ -27,6 +27,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ApproveDialog } from "./approve-dialog";
+import { PasswordDialog } from "./password-dialog";
 import { PayoutDialog } from "./payout-dialog";
 import { AffiliateStatusBadge, CommissionStatusBadge } from "./status-badge";
 import { TermsDialog } from "./terms-dialog";
@@ -104,6 +105,7 @@ export function AffiliateDetailView({ id }: { id: string }) {
   const [reviewOpen, setReviewOpen] = React.useState(false);
   const [payoutOpen, setPayoutOpen] = React.useState(false);
   const [termsOpen, setTermsOpen] = React.useState(false);
+  const [passwordOpen, setPasswordOpen] = React.useState(false);
   const [voiding, setVoiding] = React.useState<AdminCommission | null>(null);
   const [voidOpen, setVoidOpen] = React.useState(false);
   const [confirm, setConfirm] = React.useState<ConfirmRequest | null>(null);
@@ -155,7 +157,7 @@ export function AffiliateDetailView({ id }: { id: string }) {
 
   function askSuspend(a: AdminAffiliateDetail) {
     setConfirm({
-      title: `Nonaktifkan afiliasi ${a.user_name}?`,
+      title: `Nonaktifkan afiliasi ${a.name || a.user_name}?`,
       description:
         "Kode voucher berhenti bisa dipakai di checkout. Komisi yang sudah tercatat tetap bisa dibayar atau dibatalkan.",
       confirmLabel: "Nonaktifkan",
@@ -209,7 +211,7 @@ export function AffiliateDetailView({ id }: { id: string }) {
       {back}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <h1 className="text-2xl font-semibold">{a.user_name}</h1>
+          <h1 className="text-2xl font-semibold">{a.name || a.user_name}</h1>
           <AffiliateStatusBadge status={a.status} />
         </div>
         <div className="flex flex-wrap gap-2">
@@ -224,6 +226,9 @@ export function AffiliateDetailView({ id }: { id: string }) {
               Nonaktifkan
             </Button>
           )}
+          <Button variant="outline" onClick={() => setPasswordOpen(true)}>
+            Atur password
+          </Button>
           <Button onClick={() => setPayoutOpen(true)} disabled={totals.unpaid <= 0}>
             Tandai sudah ditransfer
           </Button>
@@ -237,8 +242,12 @@ export function AffiliateDetailView({ id }: { id: string }) {
           </CardHeader>
           <CardContent>
             <dl className="divide-y">
-              <Row label="Email">{a.user_email}</Row>
-              <Row label="Telepon">{a.user_phone || "-"}</Row>
+              <Row label="Username">
+                {a.username ? <span className="font-mono">{a.username}</span> : "-"}
+              </Row>
+              <Row label="Nama">{a.name || a.user_name || "-"}</Row>
+              <Row label="Email">{a.email || a.user_email || "-"}</Row>
+              <Row label="Telepon">{a.phone || a.user_phone || "-"}</Row>
               <Row label="Kode">
                 <span className="font-mono">{a.code}</span>
               </Row>
@@ -411,6 +420,7 @@ export function AffiliateDetailView({ id }: { id: string }) {
         onOpenChange={setPayoutOpen}
         onSaved={() => void fetchDetail()}
       />
+      <PasswordDialog affiliate={a} open={passwordOpen} onOpenChange={setPasswordOpen} />
       <TermsDialog
         affiliate={a}
         open={termsOpen}

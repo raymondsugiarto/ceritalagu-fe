@@ -1,13 +1,64 @@
+import { createTranslator } from "next-intl";
 import { FAQS } from "@/components/landing/faq";
+import { AFFILIATE_FAQS, PAYOUT_POINTS, programValues } from "@/lib/affiliate-program";
 import { OCCASION_PAGES, occasionPath } from "@/lib/occasions";
+import { formatIDR } from "@/lib/payment-api";
+import { getProgramFactsWithSource } from "@/lib/server-api";
 import { SITE } from "@/lib/site";
 import id from "../../../messages/id.json";
 
 // llms.txt (https://llmstxt.org): a plain summary AI assistants can read in one fetch, built from
 // the same copy as the landing page so it never drifts from what visitors see.
-export const dynamic = "force-static";
+// Rendered per request so a build without API access never freezes the fallback numbers; the API
+// fetch itself is cached for an hour (failed fetches are not), and the response header below only
+// allows downstream caching when the numbers are live.
+export const dynamic = "force-dynamic";
 
-export function GET() {
+/** "## Program Afiliasi": the same copy and live numbers as the /afiliasi landing page. */
+async function affiliateSection(): Promise<{ text: string; live: boolean }> {
+  const { facts, live } = await getProgramFactsWithSource();
+  const t = createTranslator({ locale: "id", messages: id, namespace: "affiliateLanding" });
+  const host = SITE.url.replace(/^https?:\/\//, "");
+  const values = programValues(
+    facts,
+    (n) => formatIDR(n, "id-ID"),
+    `${host}/?kode=${t("steps.linkCode")}`,
+  );
+  const steps = (["signUp", "share", "earn"] as const)
+    .map(
+      (k, i) => `${i + 1}. ${t(`steps.items.${k}.title`)}: ${t(`steps.items.${k}.body`, values)}`,
+    )
+    .join("\n");
+  const payout = PAYOUT_POINTS.map((k) => `- ${t(`payout.items.${k}`)}`).join("\n");
+  const faq = AFFILIATE_FAQS.map(
+    (k) => `#### ${t(`faq.items.${k}.q`)}\n${t(`faq.items.${k}.a`, values)}`,
+  ).join("\n\n");
+  const status = facts.enabled ? "" : `\n\n${t("hero.closed")}`;
+
+  const text = `## Program Afiliasi
+
+${t("summary.body", values)}${status}
+
+${t("example.sentence", values)} ${t("example.note")}
+
+- [Program Afiliasi](${SITE.url}/afiliasi): penjelasan lengkap program afiliasi
+- [Daftar Afiliasi](${SITE.url}/afiliasi/daftar): formulir pendaftaran afiliasi
+
+### ${t("steps.eyebrow")}
+
+${steps}
+
+### ${t("payout.eyebrow")}
+
+${payout}
+
+### ${t("faq.title")}
+
+${faq}`;
+  return { text, live };
+}
+
+export async function GET() {
   const l = id.landing;
   const occasions = Object.values(l.marquee.occasions)
     .map((o) => o.replace(/^\P{L}+/u, "").trim())
@@ -23,6 +74,7 @@ export function GET() {
     return `- [${p.name}](${SITE.url}${occasionPath(o.slug)}): ${p.metaDescription}`;
   }).join("\n");
   const faq = FAQS.map((k) => `### ${l.faq.items[k].q}\n${l.faq.items[k].a}`).join("\n\n");
+  const { text: affiliate, live } = await affiliateSection();
 
   const body = `# ${SITE.name}
 
@@ -52,6 +104,8 @@ ${occasionLinks}
 
 ${faq}
 
+${affiliate}
+
 ## Halaman penting
 
 - [Buat lagu](${SITE.url}/create): mulai kuesioner 7 pertanyaan
@@ -62,7 +116,7 @@ ${faq}
   return new Response(body, {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
-      "Cache-Control": "public, max-age=3600",
+      "Cache-Control": live ? "public, max-age=3600" : "public, max-age=60",
     },
   });
 }

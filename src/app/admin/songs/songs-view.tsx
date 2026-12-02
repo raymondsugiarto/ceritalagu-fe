@@ -6,6 +6,7 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   DownloadIcon,
+  ExternalLinkIcon,
   FileTextIcon,
   MailIcon,
   Loader2Icon,
@@ -341,6 +342,17 @@ function SongsTable({ state }: { state: ListState }) {
                     >
                       <MailIcon aria-hidden />
                     </Button>
+                    <a
+                      href={`/songs/${s.id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Buka halaman lagu (checkout)"
+                      aria-label={`Buka halaman lagu ${s.title || "ini"} di tab baru`}
+                      onClick={(e) => e.stopPropagation()}
+                      className={buttonVariants({ variant: "ghost", size: "icon" })}
+                    >
+                      <ExternalLinkIcon aria-hidden />
+                    </a>
                   </TableCell>
                 </TableRow>
                 {expanded && (
