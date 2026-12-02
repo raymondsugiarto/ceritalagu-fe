@@ -45,10 +45,15 @@ interface SongViewProps {
   songId: string;
   /** Order the buyer just paid (or abandoned) on DOKU. */
   orderId?: string;
+  /**
+   * Admin sample preview (screen recording): render this song as is, with no song, job, order or
+   * checkout calls. `meta` replaces the genre · voice · mood line.
+   */
+  demo?: { song: SongOutput; meta: string };
 }
 
 /** Result page: preview up to the end of the first chorus, lyrics up to the first chorus, unlock CTA (PRD §5.3). */
-export function SongView({ songId, orderId }: SongViewProps) {
+export function SongView({ songId, orderId, demo }: SongViewProps) {
   const t = useTranslations("song");
   const tc = useTranslations("common");
   const tJob = useTranslations("job");
@@ -59,7 +64,9 @@ export function SongView({ songId, orderId }: SongViewProps) {
     text.current = { t, errorText };
   });
   const router = useRouter();
-  const [state, setState] = React.useState<SongState>({ kind: "loading" });
+  const [state, setState] = React.useState<SongState>(
+    demo ? { kind: "ok", song: demo.song } : { kind: "loading" },
+  );
   const [regenerating, setRegenerating] = React.useState(false);
   /** "Buat Ulang" left for this song (null until the job is loaded). */
   const [regeneratesLeft, setRegeneratesLeft] = React.useState<number | null>(null);
@@ -76,6 +83,7 @@ export function SongView({ songId, orderId }: SongViewProps) {
   const moods = options.kind === "ok" ? options.options.moods : [];
 
   React.useEffect(() => {
+    if (demo) return;
     const controller = new AbortController();
     songApi
       .getSong(songId, controller.signal)
@@ -86,7 +94,7 @@ export function SongView({ songId, orderId }: SongViewProps) {
         }
       });
     return () => controller.abort();
-  }, [songId, reloadKey]);
+  }, [songId, reloadKey, demo]);
 
   const jobId = state.kind === "ok" ? state.song.job_id : "";
   React.useEffect(() => {
@@ -147,6 +155,7 @@ export function SongView({ songId, orderId }: SongViewProps) {
   }, [orderId, songId, router, pollKey]);
 
   async function regenerate(jobId: string) {
+    if (!jobId) return; // demo: nothing to regenerate
     setRegenerating(true);
     try {
       const job = await songApi.regenerate(jobId);
@@ -204,15 +213,17 @@ export function SongView({ songId, orderId }: SongViewProps) {
   }
 
   const { song } = state;
-  const meta = [
-    labelOf(genres, song.genre),
-    song.vocal_gender === "male" || song.vocal_gender === "female"
-      ? tc(`voiceTags.${song.vocal_gender}`)
-      : null,
-    song.mood ? labelOf(moods, song.mood) : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  const meta = demo
+    ? demo.meta
+    : [
+        labelOf(genres, song.genre),
+        song.vocal_gender === "male" || song.vocal_gender === "female"
+          ? tc(`voiceTags.${song.vocal_gender}`)
+          : null,
+        song.mood ? labelOf(moods, song.mood) : null,
+      ]
+        .filter(Boolean)
+        .join(" · ");
 
   return (
     <CustomerShell>
@@ -294,7 +305,7 @@ export function SongView({ songId, orderId }: SongViewProps) {
           )}
 
           {!song.is_unlocked && payment.kind !== "checking" && (
-            <UnlockPanel songId={songId} pricing={pricing} />
+            <UnlockPanel songId={songId} pricing={pricing} demo={!!demo} />
           )}
         </div>
 

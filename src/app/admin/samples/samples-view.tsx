@@ -5,6 +5,7 @@ import {
   ArchiveIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  ExternalLinkIcon,
   Loader2Icon,
   SaveIcon,
 } from "lucide-react";
@@ -12,7 +13,8 @@ import { toast } from "sonner";
 import { errorMessage, type PaginationOutput } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
 import { playgroundApi, type PlaygroundSongOutput } from "@/lib/playground-api";
-import { Button } from "@/components/ui/button";
+import { saveSamplePreview } from "@/lib/sample-preview";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -225,6 +227,30 @@ function SongCard({ song, onChanged }: { song: PlaygroundSongOutput; onChanged: 
             />
           </div>
           <div className="ml-auto flex gap-2">
+            <a
+              href={`/preview/samples/${song.id}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Buka halaman checkout (untuk rekam layar)"
+              aria-label={`Buka halaman checkout ${song.title} di tab baru`}
+              onClick={() => saveSamplePreview({ ...song, title, caption })}
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
+              <ExternalLinkIcon aria-hidden />
+              Checkout
+            </a>
+            <a
+              href={`/preview/samples/${song.id}?view=full`}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Buka halaman lagu setelah dibeli (untuk rekam layar)"
+              aria-label={`Buka halaman ${song.title} versi sudah dibeli di tab baru`}
+              onClick={() => saveSamplePreview({ ...song, title, caption })}
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
+              <ExternalLinkIcon aria-hidden />
+              Sudah dibeli
+            </a>
             <Button
               variant="outline"
               size="sm"

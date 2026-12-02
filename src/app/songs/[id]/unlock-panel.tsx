@@ -15,10 +15,12 @@ import { IDR_FORMAT, paymentApi, type PricingOutput, type QuoteOutput } from "@/
 interface UnlockPanelProps {
   songId: string;
   pricing: PricingOutput | null;
+  /** Admin sample preview: show the panel, but never quote or check out. */
+  demo?: boolean;
 }
 
 /** Price (normal struck through, sale below), optional voucher, and the button to pay on DOKU. */
-export function UnlockPanel({ songId, pricing }: UnlockPanelProps) {
+export function UnlockPanel({ songId, pricing, demo = false }: UnlockPanelProps) {
   const t = useTranslations("song.unlock");
   const format = useFormatter();
   const { errorText } = useApiError();
@@ -40,6 +42,7 @@ export function UnlockPanel({ songId, pricing }: UnlockPanelProps) {
   // leaves the price as it is, with no error on screen. A referral the server definitively rejects
   // is forgotten and the promo code (if any) is tried instead; on a transient failure it is kept.
   React.useEffect(() => {
+    if (demo) return;
     const ctrl = new AbortController();
     const apply = (code: string) => {
       setCode(code);
@@ -61,10 +64,11 @@ export function UnlockPanel({ songId, pricing }: UnlockPanelProps) {
       if (promo) apply(promo).catch(() => !ctrl.signal.aborted && setCode(""));
     });
     return () => ctrl.abort();
-  }, [songId]);
+  }, [songId, demo]);
 
   async function applyVoucher(e: React.FormEvent) {
     e.preventDefault();
+    if (demo) return;
     const c = code.trim();
     if (!c) {
       setVoucherError(t("enterVoucher"));
@@ -100,6 +104,7 @@ export function UnlockPanel({ songId, pricing }: UnlockPanelProps) {
   }
 
   async function unlock() {
+    if (demo) return;
     setCheckingOut(true);
     try {
       const out = await paymentApi.checkout(songId, applied?.voucher_code);
