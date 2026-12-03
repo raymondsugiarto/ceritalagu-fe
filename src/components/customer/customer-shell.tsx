@@ -2,6 +2,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { BrandLogo } from "@/components/brand-logo";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { cn } from "@/lib/utils";
 import { AccountMenu } from "./account-menu";
 
@@ -40,7 +41,10 @@ export function CustomerShell({
           <Link href="/" aria-label={t("homeAria")}>
             <BrandLogo />
           </Link>
-          {actions ?? <AccountMenu />}
+          <div className="flex items-center gap-2">
+            <LanguageSwitcher />
+            {actions ?? <AccountMenu />}
+          </div>
         </div>
       </header>
       <main
