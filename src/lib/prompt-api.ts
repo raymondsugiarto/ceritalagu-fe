@@ -84,6 +84,10 @@ export interface PlaygroundOutput {
   /** Set when the lyrics provider (Lyria) also rendered the song; play it instead of the music step. */
   audio_base64?: string;
   format?: string;
+  /** Playground song id the song was kept as (pick it for the landing page in Sampel Landing). */
+  saved_song_id?: string;
+  /** Set when the song was generated but could not be saved to storage. */
+  save_error?: string;
 }
 
 export interface MusicPlaygroundInput {

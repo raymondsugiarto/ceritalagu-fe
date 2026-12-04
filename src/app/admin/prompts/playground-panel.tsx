@@ -317,6 +317,8 @@ export function PlaygroundPanel({ systemPrompt, userPrompt, draftLabel }: Playgr
               key={`song:${run.duration_ms}`}
               audioBase64={run.audio_base64}
               format={run.format}
+              savedSongId={run.saved_song_id}
+              saveError={run.save_error}
               meta={[run.provider, run.model, `${(run.duration_ms / 1000).toFixed(1)} dtk`]
                 .filter(Boolean)
                 .join(" · ")}
@@ -576,7 +578,19 @@ function MusicStep({
 }
 
 /** The song Lyria rendered together with the lyrics in step 1: played right away, no second step. */
-function LyriaSong({ audioBase64, format, meta }: { audioBase64: string; format?: string; meta: string }) {
+function LyriaSong({
+  audioBase64,
+  format,
+  meta,
+  savedSongId,
+  saveError,
+}: {
+  audioBase64: string;
+  format?: string;
+  meta: string;
+  savedSongId?: string;
+  saveError?: string;
+}) {
   const [url, setUrl] = React.useState<string | null>(null);
   React.useEffect(() => {
     const u = URL.createObjectURL(audioBlob(audioBase64, format));
@@ -599,6 +613,16 @@ function LyriaSong({ audioBase64, format, meta }: { audioBase64: string; format?
           Unduh
         </a>
       </div>
+      {savedSongId && (
+        <p className="text-xs text-muted-foreground">
+          Tersimpan di folder playground. Pilih untuk landing page di{" "}
+          <Link href="/admin/samples" className="underline underline-offset-4">
+            Sampel Landing
+          </Link>
+          .
+        </p>
+      )}
+      {saveError && <p className="text-xs text-destructive">{saveError}</p>}
     </div>
   );
 }
