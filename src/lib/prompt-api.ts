@@ -79,6 +79,9 @@ export interface PlaygroundOutput {
   provider?: string;
   model?: string;
   duration_ms: number;
+  /** Set when the lyrics provider (Lyria) also rendered the song; play it instead of the music step. */
+  audio_base64?: string;
+  format?: string;
 }
 
 export interface MusicPlaygroundInput {

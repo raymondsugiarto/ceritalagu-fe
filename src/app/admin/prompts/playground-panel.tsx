@@ -114,7 +114,9 @@ export function PlaygroundPanel({ systemPrompt, userPrompt, draftLabel }: Playgr
         <CardDescription>
           Uji {draftLabel} dengan contoh jawaban questioner. Langkah 1 “Generate Lyrics” memanggil
           provider Lyrics &amp; Style yang aktif; langkah 2 “Generate Music” memanggil provider
-          Music yang aktif dengan hasil langkah 1. Setiap langkah memakai kuota/biaya provider.
+          Music yang aktif dengan hasil langkah 1. Jika provider Lyrics &amp; Style adalah Lyria,
+          lagu langsung dibuat di langkah 1 dan langkah 2 tidak diperlukan. Setiap langkah memakai
+          kuota/biaya provider.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
@@ -247,7 +249,17 @@ export function PlaygroundPanel({ systemPrompt, userPrompt, draftLabel }: Playgr
 
         <div aria-live="polite" className="space-y-4">
           {run && <RunResult run={run} />}
-          {run?.ok && run.result && (
+          {run?.ok && run.result && run.audio_base64 && (
+            <LyriaSong
+              key={`song:${run.duration_ms}`}
+              audioBase64={run.audio_base64}
+              format={run.format}
+              meta={[run.provider, run.model, `${(run.duration_ms / 1000).toFixed(1)} dtk`]
+                .filter(Boolean)
+                .join(" · ")}
+            />
+          )}
+          {run?.ok && run.result && !run.audio_base64 && (
             <MusicStep
               key={`${run.result.title}:${run.duration_ms}`}
               title={run.result.title}
@@ -450,6 +462,34 @@ function MusicStep({
         </div>
       )}
     </section>
+  );
+}
+
+/** The song Lyria rendered together with the lyrics in step 1: played right away, no second step. */
+function LyriaSong({ audioBase64, format, meta }: { audioBase64: string; format?: string; meta: string }) {
+  const [url, setUrl] = React.useState<string | null>(null);
+  React.useEffect(() => {
+    const u = URL.createObjectURL(audioBlob(audioBase64, format));
+    setUrl(u);
+    return () => URL.revokeObjectURL(u);
+  }, [audioBase64, format]);
+  if (!url) return null;
+  return (
+    <div className="space-y-2 rounded-lg bg-muted/50 p-4">
+      <p className="text-sm font-medium">Lagu dari Lyria (lirik dan musik satu panggilan)</p>
+      <audio controls src={url} className="w-full" />
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+        <span>{meta}</span>
+        <a
+          href={url}
+          download={`playground.${format ?? "mp3"}`}
+          className="inline-flex items-center gap-1 underline-offset-4 hover:underline"
+        >
+          <DownloadIcon className="size-3.5" aria-hidden />
+          Unduh
+        </a>
+      </div>
+    </div>
   );
 }
 
