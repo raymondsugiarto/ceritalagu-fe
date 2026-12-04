@@ -118,7 +118,7 @@ export function AffiliatesView() {
         <h1 className="text-2xl font-semibold">Afiliasi</h1>
         <p className="text-sm text-muted-foreground">
           {settings
-            ? `Pengaturan: komisi default ${settings.default_commission_percent}% · diskon ${formatIDR(settings.default_discount_amount)} · pendaftaran ${settings.enabled ? "dibuka" : "ditutup"}`
+            ? `Pengaturan: komisi default ${settings.default_commission_percent}% · diskon ${settings.default_discount_percent}% · pendaftaran ${settings.enabled ? "dibuka" : "ditutup"}`
             : "Setujui pendaftar, atur komisi, dan catat transfer manual."}
         </p>
       </div>

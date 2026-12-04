@@ -54,11 +54,11 @@ export async function getProgramFactsWithSource(): Promise<{ facts: ProgramFacts
       0,
       PROGRAM_FALLBACK.commissionPercent,
     ),
-    // An admin may set the buyer discount to 0, so 0 is a real value here.
-    discountAmount: numberAtLeast(
-      program?.default_discount_amount,
-      0,
-      PROGRAM_FALLBACK.discountAmount,
+    // The buyer discount is a share of the price: an admin may not set 0%, so 1 is the floor.
+    discountPercent: numberAtLeast(
+      program?.default_discount_percent,
+      1,
+      PROGRAM_FALLBACK.discountPercent,
     ),
     salePrice: numberAtLeast(pricing?.sale_price, 1, PROGRAM_FALLBACK.salePrice),
     minPayable: numberAtLeast(pricing?.min_payable, 1, PROGRAM_FALLBACK.minPayable),

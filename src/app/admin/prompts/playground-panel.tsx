@@ -24,6 +24,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
+import { providerApi, type ProviderOutput } from "@/lib/provider-api";
 import { Textarea } from "@/components/ui/textarea";
 
 const SAMPLE: SampleAnswers = {
@@ -44,6 +45,14 @@ const SAMPLE: SampleAnswers = {
 
 type Options = Record<MasterDataKind, MasterDataItemOutput[]>;
 
+/** Value of the music select that skips step 2 (lyrics only). */
+const MUSIC_OFF = "off";
+
+/** The provider to try by default: the active one, else the first listed. */
+function defaultPick(list: ProviderOutput[]): string {
+  return list.find((p) => p.is_active)?.id ?? list[0]?.id ?? "";
+}
+
 interface PlaygroundPanelProps {
   systemPrompt: string;
   userPrompt: string;
@@ -61,7 +70,31 @@ export function PlaygroundPanel({ systemPrompt, userPrompt, draftLabel }: Playgr
   const [busy, setBusy] = React.useState<"preview" | "run" | null>(null);
   const [rendered, setRendered] = React.useState<RenderOutput | null>(null);
   const [run, setRun] = React.useState<PlaygroundOutput | null>(null);
+  const [providers, setProviders] = React.useState<{
+    lyrics: ProviderOutput[];
+    music: ProviderOutput[];
+  } | null>(null);
+  const [lyricsProviderId, setLyricsProviderId] = React.useState("");
+  const [musicChoice, setMusicChoice] = React.useState("");
   const abortRef = React.useRef<AbortController | null>(null);
+
+  React.useEffect(() => {
+    const ctrl = new AbortController();
+    Promise.all([
+      providerApi.list({ category: "lyrics_style" }, ctrl.signal),
+      providerApi.list({ category: "music" }, ctrl.signal),
+    ])
+      .then(([lyrics, music]) => {
+        setProviders({ lyrics, music });
+        setLyricsProviderId((cur) => cur || defaultPick(lyrics));
+        setMusicChoice((cur) => cur || defaultPick(music));
+      })
+      .catch((err) => {
+        if (!ctrl.signal.aborted)
+          toast.error(errorMessage(err, "Daftar provider belum termuat."));
+      });
+    return () => ctrl.abort();
+  }, []);
 
   React.useEffect(() => {
     const ctrl = new AbortController();
@@ -88,7 +121,12 @@ export function PlaygroundPanel({ systemPrompt, userPrompt, draftLabel }: Playgr
     abortRef.current = ctrl;
     setBusy(mode);
     if (mode === "run") setRun(null);
-    const input = { system_prompt: systemPrompt, user_prompt: userPrompt, answers };
+    const input = {
+      system_prompt: systemPrompt,
+      user_prompt: userPrompt,
+      answers,
+      lyrics_provider_id: lyricsProviderId,
+    };
     try {
       if (mode === "preview") {
         setRendered(await promptApi.preview(input, ctrl.signal));
@@ -106,20 +144,45 @@ export function PlaygroundPanel({ systemPrompt, userPrompt, draftLabel }: Playgr
   }
 
   const empty = !systemPrompt.trim() || !userPrompt.trim();
+  // Lyria writes the lyrics and the song in one call, so its music generator is switched off.
+  const lyriaLyrics =
+    providers?.lyrics.find((p) => p.id === lyricsProviderId)?.adapter_type === "lyria_song";
+  const effectiveMusicId = lyriaLyrics ? MUSIC_OFF : musicChoice;
 
   return (
     <Card>
       <CardHeader>
         <CardTitle>Playground</CardTitle>
         <CardDescription>
-          Uji {draftLabel} dengan contoh jawaban questioner. Langkah 1 “Generate Lyrics” memanggil
-          provider Lyrics &amp; Style yang aktif; langkah 2 “Generate Music” memanggil provider
-          Music yang aktif dengan hasil langkah 1. Jika provider Lyrics &amp; Style adalah Lyria,
-          lagu langsung dibuat di langkah 1 dan langkah 2 tidak diperlukan. Setiap langkah memakai
-          kuota/biaya provider.
+          Uji {draftLabel} dengan contoh jawaban questioner. Pilih provider Lyrics &amp; Style untuk langkah 1 “Generate Lyrics” dan provider Music untuk langkah 2 “Generate Music”, atau nonaktifkan langkah 2. Default-nya provider yang sedang aktif. Setiap langkah memakai kuota/biaya provider.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <ProviderSelect
+            id="pg-lyrics-provider"
+            label="Provider Lyrics & Style"
+            value={lyricsProviderId}
+            items={providers?.lyrics}
+            disabled={busy !== null}
+            onChange={setLyricsProviderId}
+          />
+          <ProviderSelect
+            id="pg-music-provider"
+            label="Music generator"
+            value={effectiveMusicId}
+            items={providers?.music}
+            withOff
+            disabled={busy !== null || lyriaLyrics}
+            hint={
+              lyriaLyrics
+                ? "Lyria sudah membuat lagu di langkah 1, jadi music generator dinonaktifkan."
+                : undefined
+            }
+            onChange={setMusicChoice}
+          />
+        </div>
+
         <fieldset className="grid gap-3 sm:grid-cols-2" disabled={busy !== null}>
           <legend className="sr-only">Contoh jawaban</legend>
           <OptionSelect
@@ -259,8 +322,9 @@ export function PlaygroundPanel({ systemPrompt, userPrompt, draftLabel }: Playgr
                 .join(" · ")}
             />
           )}
-          {run?.ok && run.result && !run.audio_base64 && (
+          {run?.ok && run.result && !run.audio_base64 && effectiveMusicId !== MUSIC_OFF && (
             <MusicStep
+              providerId={effectiveMusicId}
               key={`${run.result.title}:${run.duration_ms}`}
               title={run.result.title}
               lyrics={run.result.lyrics}
@@ -271,6 +335,49 @@ export function PlaygroundPanel({ systemPrompt, userPrompt, draftLabel }: Playgr
         </div>
       </CardContent>
     </Card>
+  );
+}
+
+/** A provider picker: the providers of one category, plus "Nonaktif" for the music step. */
+function ProviderSelect({
+  id,
+  label,
+  value,
+  items,
+  withOff = false,
+  disabled,
+  hint,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  items: ProviderOutput[] | undefined;
+  withOff?: boolean;
+  disabled?: boolean;
+  hint?: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <Label htmlFor={id}>{label}</Label>
+      <NativeSelect
+        id={id}
+        value={value}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.value)}
+      >
+        {!items && <option value="">Memuat…</option>}
+        {items?.length === 0 && <option value="">Belum ada provider</option>}
+        {items?.map((p) => (
+          <option key={p.id} value={p.id}>
+            {`${p.name} · ${p.model}${p.is_active ? "" : " (tidak aktif)"}`}
+          </option>
+        ))}
+        {withOff && <option value={MUSIC_OFF}>Nonaktif (hanya lirik)</option>}
+      </NativeSelect>
+      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+    </div>
   );
 }
 
@@ -323,10 +430,13 @@ function MusicStep({
   title,
   lyrics: initialLyrics,
   stylePrompt: initialStyle,
+  providerId,
 }: {
   title: string;
   lyrics: string;
   stylePrompt: string;
+  /** Music provider chosen above. */
+  providerId: string;
 }) {
   const [lyrics, setLyrics] = React.useState(initialLyrics);
   const [style, setStyle] = React.useState(initialStyle);
@@ -350,7 +460,7 @@ function MusicStep({
     setAudioUrl(null);
     try {
       const res = await promptApi.playgroundMusic(
-        { title, lyrics, style_prompt: style },
+        { title, lyrics, style_prompt: style, music_provider_id: providerId },
         ctrl.signal,
       );
       setOut(res);

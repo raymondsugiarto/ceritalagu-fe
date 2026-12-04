@@ -29,7 +29,7 @@ export interface AdminAffiliateOutput {
   /** `null`: the program default applies. */
   commission_percent: number | null;
   effective_percent: number;
-  discount_amount: number;
+  discount_percent: number;
   promo_channel: string;
   bank_name: string;
   bank_account_masked: string;
@@ -75,12 +75,12 @@ export interface AdminAffiliateDetail extends AdminAffiliateOutput {
 export interface ApproveInput {
   code?: string;
   commission_percent?: number;
-  discount_amount?: number;
+  discount_percent?: number;
 }
 
 export interface UpdateAffiliateInput {
   commission_percent?: number;
-  discount_amount?: number;
+  discount_percent?: number;
   note?: string;
 }
 
@@ -107,7 +107,7 @@ export interface PayoutOutput {
 
 export interface ProgramSettings {
   enabled: boolean;
-  default_discount_amount: number;
+  default_discount_percent: number;
   default_commission_percent: number;
 }
 
@@ -139,7 +139,7 @@ export interface MeOutput {
   bank_account_holder: string;
   bank_updated_at?: string;
   created_at: string;
-  discount_amount?: number;
+  discount_percent?: number;
   commission_percent?: number;
   totals?: Totals;
   commissions: MeCommission[];

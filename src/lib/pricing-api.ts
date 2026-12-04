@@ -25,6 +25,8 @@ export interface VoucherOutput {
   /** Set for affiliate vouchers. */
   affiliate_id?: string;
   discount_amount: number;
+  /** Set for affiliate vouchers: the share of the price off (1-100). 0 or absent: use discount_amount. */
+  discount_percent?: number;
   quota: number;
   used: number;
   /** -1: unlimited (affiliate vouchers). */

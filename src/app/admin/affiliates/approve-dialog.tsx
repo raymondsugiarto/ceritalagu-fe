@@ -12,7 +12,6 @@ import {
   type AdminAffiliateOutput,
   type ProgramSettings,
 } from "@/lib/affiliate-api";
-import { formatIDR } from "@/lib/payment-api";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -37,13 +36,13 @@ const schema = z.object({
     .string()
     .regex(/^(\d{1,3})?$/, "Isi angka 0–30")
     .refine((v) => v === "" || Number(v) <= 30, "Maksimal 30%"),
-  discount_amount: z.string().regex(/^\d*$/, "Isi potongan dalam Rupiah"),
+  discount_percent: z.string().regex(/^(100|[1-9]\d?)?$/, "Isi potongan 1 sampai 100 persen"),
   note: z.string().max(500, "Maksimal 500 karakter"),
 });
 type FormIn = z.input<typeof schema>;
 type Values = z.output<typeof schema>;
 type Field = keyof FormIn;
-const FIELDS: readonly Field[] = ["code", "commission_percent", "discount_amount"];
+const FIELDS: readonly Field[] = ["code", "commission_percent", "discount_percent"];
 
 interface ApproveDialogProps {
   affiliate: AdminAffiliateOutput | null;
@@ -80,7 +79,7 @@ export function ApproveDialog({
     reset({
       code: affiliate?.code ?? "",
       commission_percent: "",
-      discount_amount: "",
+      discount_percent: "",
       note: "",
     });
   }, [open, affiliate, reset]);
@@ -92,7 +91,7 @@ export function ApproveDialog({
       await affiliateAdminApi.approve(affiliate.id, {
         code: v.code,
         commission_percent: v.commission_percent === "" ? undefined : Number(v.commission_percent),
-        discount_amount: v.discount_amount === "" ? undefined : Number(v.discount_amount),
+        discount_percent: v.discount_percent === "" ? undefined : Number(v.discount_percent),
       });
       toast.success(`Afiliasi ${v.code} disetujui`);
       onOpenChange(false);
@@ -172,16 +171,16 @@ export function ApproveDialog({
               {fieldError("commission_percent")}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="aff-approve-discount_amount">Potongan pembeli (Rp)</Label>
+              <Label htmlFor="aff-approve-discount_percent">Potongan pembeli (%)</Label>
               <Input
-                {...fieldProps("discount_amount")}
+                {...fieldProps("discount_percent")}
                 inputMode="numeric"
                 placeholder={
-                  settings ? `Default ${formatIDR(settings.default_discount_amount)}` : "Default"
+                  settings ? `Default ${settings.default_discount_percent}%` : "Default"
                 }
-                {...register("discount_amount")}
+                {...register("discount_percent")}
               />
-              {fieldError("discount_amount")}
+              {fieldError("discount_percent")}
             </div>
           </div>
           <p className="text-xs text-muted-foreground">

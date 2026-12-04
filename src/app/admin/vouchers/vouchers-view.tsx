@@ -258,7 +258,7 @@ export function VouchersView() {
                         </span>
                       </TableCell>
                       <TableCell className="text-right tabular-nums">
-                        {formatIDR(v.discount_amount)}
+                        {v.discount_percent ? `${v.discount_percent}%` : formatIDR(v.discount_amount)}
                       </TableCell>
                       <TableCell className="text-right tabular-nums">
                         {v.used} / {v.remaining < 0 ? "Tak terbatas" : v.quota}

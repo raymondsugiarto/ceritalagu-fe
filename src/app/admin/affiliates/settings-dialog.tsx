@@ -28,11 +28,11 @@ const schema = z.object({
     .string()
     .regex(/^\d{1,3}$/, "Isi angka 0–30")
     .refine((v) => Number(v) <= 30, "Maksimal 30%"),
-  default_discount_amount: z.string().regex(/^\d+$/, "Isi potongan dalam Rupiah"),
+  default_discount_percent: z.string().regex(/^(100|[1-9]\d?)$/, "Isi potongan 1 sampai 100 persen"),
 });
 type Values = z.infer<typeof schema>;
 type Field = keyof Values;
-const FIELDS: readonly Field[] = ["default_commission_percent", "default_discount_amount"];
+const FIELDS: readonly Field[] = ["default_commission_percent", "default_discount_percent"];
 
 interface SettingsDialogProps {
   settings: ProgramSettings | null;
@@ -57,7 +57,7 @@ export function SettingsDialog({ settings, open, onOpenChange, onSaved }: Settin
     reset({
       enabled: settings?.enabled ?? true,
       default_commission_percent: String(settings?.default_commission_percent ?? 20),
-      default_discount_amount: String(settings?.default_discount_amount ?? 15000),
+      default_discount_percent: String(settings?.default_discount_percent ?? 10),
     });
   }, [open, settings, reset]);
 
@@ -67,7 +67,7 @@ export function SettingsDialog({ settings, open, onOpenChange, onSaved }: Settin
       await affiliateAdminApi.saveSettings({
         enabled: v.enabled,
         default_commission_percent: Number(v.default_commission_percent),
-        default_discount_amount: Number(v.default_discount_amount),
+        default_discount_percent: Number(v.default_discount_percent),
       });
       toast.success("Pengaturan afiliasi disimpan");
       onOpenChange(false);
@@ -113,14 +113,14 @@ export function SettingsDialog({ settings, open, onOpenChange, onSaved }: Settin
               </FieldError>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="aff-set-default_discount_amount">Potongan pembeli (Rp)</Label>
+              <Label htmlFor="aff-set-default_discount_percent">Potongan pembeli (%)</Label>
               <Input
-                {...fieldProps("default_discount_amount")}
+                {...fieldProps("default_discount_percent")}
                 inputMode="numeric"
-                {...register("default_discount_amount")}
+                {...register("default_discount_percent")}
               />
-              <FieldError id="aff-set-default_discount_amount-error">
-                {errors.default_discount_amount?.message}
+              <FieldError id="aff-set-default_discount_percent-error">
+                {errors.default_discount_percent?.message}
               </FieldError>
             </div>
           </div>

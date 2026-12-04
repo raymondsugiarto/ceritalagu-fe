@@ -26,7 +26,7 @@ const schema = z.object({
     .string()
     .regex(/^\d{1,3}$/, "Isi angka 0–30")
     .refine((v) => Number(v) <= 30, "Maksimal 30%"),
-  discount_amount: z.string().regex(/^\d+$/, "Isi potongan dalam Rupiah"),
+  discount_percent: z.string().regex(/^(100|[1-9]\d?)$/, "Isi potongan 1 sampai 100 persen"),
   note: z.string().max(500, "Maksimal 500 karakter"),
 });
 type Values = z.infer<typeof schema>;
@@ -55,7 +55,7 @@ export function TermsDialog({ affiliate, open, onOpenChange, onSaved }: TermsDia
     setServerError(null);
     reset({
       commission_percent: String(affiliate.effective_percent),
-      discount_amount: String(affiliate.discount_amount),
+      discount_percent: String(affiliate.discount_percent),
       note: affiliate.note,
     });
   }, [open, affiliate, reset]);
@@ -66,7 +66,7 @@ export function TermsDialog({ affiliate, open, onOpenChange, onSaved }: TermsDia
       await affiliateAdminApi.update(affiliate.id, {
         commission_percent: Number(v.commission_percent),
         // A discount only exists once a voucher does (after approval).
-        discount_amount: affiliate.voucher_id ? Number(v.discount_amount) : undefined,
+        discount_percent: affiliate.voucher_id ? Number(v.discount_percent) : undefined,
         note: v.note.trim(),
       });
       toast.success("Perubahan disimpan");
@@ -114,14 +114,14 @@ export function TermsDialog({ affiliate, open, onOpenChange, onSaved }: TermsDia
               {fieldError("commission_percent")}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="aff-terms-discount_amount">Potongan pembeli (Rp)</Label>
+              <Label htmlFor="aff-terms-discount_percent">Potongan pembeli (%)</Label>
               <Input
-                {...fieldProps("discount_amount")}
+                {...fieldProps("discount_percent")}
                 inputMode="numeric"
                 disabled={!affiliate.voucher_id}
-                {...register("discount_amount")}
+                {...register("discount_percent")}
               />
-              {fieldError("discount_amount")}
+              {fieldError("discount_percent")}
             </div>
           </div>
           <div className="space-y-2">

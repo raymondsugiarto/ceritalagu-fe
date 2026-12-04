@@ -156,7 +156,7 @@ function Dashboard({ me, onChange }: { me: MeOutput; onChange: (me: MeOutput) =>
             <CopyRow label={t("active.linkLabel")} value={link} />
             <p className="text-sm text-muted-foreground">
               {t("active.perks", {
-                discount: idr(me.discount_amount ?? 0),
+                discount: `${me.discount_percent ?? 0}%`,
                 percent: me.commission_percent ?? 0,
               })}
             </p>

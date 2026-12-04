@@ -259,7 +259,7 @@ export function AffiliateDetailView({ id }: { id: string }) {
                 {a.effective_percent}%{a.commission_percent === null && " (default)"}
               </Row>
               <Row label="Potongan pembeli">
-                {a.voucher_id ? formatIDR(a.discount_amount) : "-"}
+                {a.voucher_id ? `${a.discount_percent}%` : "-"}
               </Row>
               <Row label="Promosi">{a.promo_channel || "-"}</Row>
               <Row label="Daftar">{formatDateTime(a.created_at)}</Row>

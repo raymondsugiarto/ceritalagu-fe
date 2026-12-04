@@ -8,8 +8,8 @@ export interface ProgramFacts {
   /** false: registration is closed, sign-up CTAs are hidden. */
   enabled: boolean;
   commissionPercent: number;
-  /** Rupiah off the song price for a buyer who uses an affiliate code. */
-  discountAmount: number;
+  /** Share of the song price off for a buyer who uses an affiliate code, 1-100. */
+  discountPercent: number;
   /** Price of a full song without a voucher, in Rupiah. */
   salePrice: number;
   /** Lowest total a checkout may charge, in Rupiah (the processor cannot charge Rp0). */
@@ -20,7 +20,7 @@ export interface ProgramFacts {
 export const PROGRAM_FALLBACK: ProgramFacts = {
   enabled: true,
   commissionPercent: 20,
-  discountAmount: 15000,
+  discountPercent: 10,
   salePrice: 49000,
   minPayable: 10000,
 };
@@ -39,11 +39,12 @@ export interface ExampleEarnings {
 /** The worked example on the landing page. An illustration, never a promise. */
 export function exampleEarnings(
   salePrice: number,
-  discount: number,
+  discountPercent: number,
   percent: number,
   minPayable: number = PROGRAM_FALLBACK.minPayable,
 ): ExampleEarnings {
-  const paid = Math.max(salePrice - discount, Math.min(minPayable, salePrice));
+  const off = Math.floor((salePrice * discountPercent) / 100); // rounded down to whole Rupiah, as checkout does
+  const paid = Math.max(salePrice - off, Math.min(minPayable, salePrice));
   const commission = Math.floor((paid * percent) / 100);
   return { paid, discountGiven: salePrice - paid, commission, tenSales: commission * 10 };
 }
@@ -84,13 +85,13 @@ export function programValues(
 ): ProgramValues {
   const ex = exampleEarnings(
     facts.salePrice,
-    facts.discountAmount,
+    facts.discountPercent,
     facts.commissionPercent,
     facts.minPayable,
   );
   return {
     percent: facts.commissionPercent,
-    discount: formatIdr(facts.discountAmount),
+    discount: `${facts.discountPercent}%`,
     discountGiven: formatIdr(ex.discountGiven),
     price: formatIdr(facts.salePrice),
     paid: formatIdr(ex.paid),

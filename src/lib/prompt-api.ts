@@ -52,6 +52,8 @@ export interface PlaygroundInput {
   system_prompt: string;
   user_prompt: string;
   answers: SampleAnswers;
+  /** Lyrics & style provider to try; omitted: the active one. */
+  lyrics_provider_id?: string;
 }
 
 export interface RenderOutput {
@@ -89,6 +91,8 @@ export interface MusicPlaygroundInput {
   title?: string;
   lyrics: string;
   style_prompt: string;
+  /** Music provider to try; omitted: the active one. */
+  music_provider_id?: string;
 }
 
 export interface MusicPlaygroundOutput {
