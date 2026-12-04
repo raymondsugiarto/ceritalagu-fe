@@ -15,6 +15,7 @@ import {
   promptApi,
   unknownPlaceholders,
   type PromptListOutput,
+  type PromptScope,
   type PromptVersion,
 } from "@/lib/prompt-api";
 import { cn } from "@/lib/utils";
@@ -35,6 +36,8 @@ type ListState =
 interface Draft {
   /** The version the draft started from (to tell whether anything changed). */
   base: PromptVersion;
+  /** Scope the draft is saved to: "" (general) or an adapter type such as "lyria_song". */
+  adapterType: string;
   name: string;
   note: string;
   system: string;
@@ -46,6 +49,7 @@ type PromptField = "system" | "user";
 function draftFrom(v: PromptVersion): Draft {
   return {
     base: v,
+    adapterType: v.adapter_type ?? "",
     name: v.version === 0 ? "Prompt utama" : v.name,
     note: "",
     system: v.system_prompt,
@@ -57,12 +61,26 @@ function versionLabel(v: PromptVersion) {
   return v.version === 0 ? "Default bawaan" : `v${v.version}`;
 }
 
+/** What a scope's jobs use right now, in one line. */
+function scopeStatus(sc: PromptScope, versions: PromptVersion[]) {
+  const active = versions.find((v) => v.is_active && (v.adapter_type ?? "") === sc.adapter_type);
+  if (active) return `Aktif: v${active.version}`;
+  if (sc.adapter_type === "" || sc.standalone) return "Default bawaan";
+  return "Memakai prompt Umum";
+}
+
+/** A scope's built-in default counts as "in use" only where its jobs really use it. */
+function defaultIsLive(sc: PromptScope) {
+  return sc.default_in_use && (sc.adapter_type === "" || sc.standalone);
+}
+
 const dateFmt = new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" });
 
 export function PromptsView() {
   const { state: auth, refresh: refreshAuth } = useAdminAuth();
   const canEdit = auth.kind === "signed-in" && auth.admin.role === "super_admin";
   const [state, setState] = React.useState<ListState>({ kind: "loading" });
+  const [scope, setScope] = React.useState("");
   const [draft, setDraft] = React.useState<Draft | null>(null);
   const [saving, setSaving] = React.useState<"save" | "activate" | null>(null);
   const [fieldErrors, setFieldErrors] = React.useState<Record<string, string>>({});
@@ -88,8 +106,16 @@ export function PromptsView() {
         const data = await promptApi.list(signal);
         if (signal?.aborted) return;
         setState({ kind: "ok", data });
-        // First load: start editing from what is live.
-        setDraft((d) => d ?? draftFrom(data.versions.find((v) => v.is_active) ?? data.default));
+        // First load: start editing from what is live in the general scope.
+        setDraft(
+          (d) =>
+            d ??
+            draftFrom(
+              data.versions.find((v) => v.is_active && !v.adapter_type) ??
+                data.scopes?.[0]?.default ??
+                data.default,
+            ),
+        );
       } catch (err) {
         if (!signal?.aborted)
           setState({ kind: "error", message: handleError(err, "Prompt belum bisa dimuat.") });
@@ -120,6 +146,9 @@ export function PromptsView() {
   }
 
   const data = state.kind === "ok" ? state.data : null;
+  const scopes: PromptScope[] = data?.scopes ?? [];
+  const scopeInfo = scopes.find((sc) => sc.adapter_type === scope) ?? scopes[0];
+  const scopeVersions = data ? data.versions.filter((v) => (v.adapter_type ?? "") === scope) : [];
   const placeholders = data?.placeholders ?? [];
   const dirty =
     draft !== null &&
@@ -134,6 +163,27 @@ export function PromptsView() {
   function confirmThen(req: ConfirmRequest) {
     setConfirm(req);
     setConfirmOpen(true);
+  }
+
+  function switchScope(sc: PromptScope) {
+    if (!data || sc.adapter_type === scope) return;
+    const load = () => {
+      setScope(sc.adapter_type);
+      setDraft(
+        draftFrom(
+          data.versions.find((v) => v.is_active && (v.adapter_type ?? "") === sc.adapter_type) ??
+            sc.default,
+        ),
+      );
+      setFieldErrors({});
+    };
+    if (!dirty) return load();
+    confirmThen({
+      title: `Pindah ke prompt ${sc.label}?`,
+      description: "Perubahan di editor yang belum disimpan akan hilang.",
+      confirmLabel: "Pindah",
+      onConfirm: async () => load(),
+    });
   }
 
   function edit(v: PromptVersion) {
@@ -179,6 +229,7 @@ export function PromptsView() {
         note: draft.note,
         system_prompt: draft.system,
         user_prompt: draft.user,
+        adapter_type: draft.adapterType,
         activate,
       });
       toast.success(
@@ -196,16 +247,22 @@ export function PromptsView() {
 
   function askActivate(v: PromptVersion) {
     const isDefault = v.version === 0;
+    const usesGeneral = isDefault && !!scopeInfo && scope !== "" && !scopeInfo.standalone;
     confirmThen({
-      title: isDefault ? "Kembali ke default bawaan?" : `Aktifkan v${v.version}?`,
+      title: usesGeneral
+        ? `${scopeInfo.label}: pakai prompt Umum?`
+        : isDefault
+          ? "Kembali ke default bawaan?"
+          : `Aktifkan v${v.version}?`,
       description:
-        "Job lagu baru langsung memakai prompt ini. Job yang sudah berjalan tetap memakai versinya sendiri.",
+        `Job lagu baru${scopeInfo && scope !== "" ? ` dengan ${scopeInfo.label}` : ""} langsung memakai prompt ini. ` +
+        "Job yang sudah berjalan tetap memakai versinya sendiri.",
       confirmLabel: "Aktifkan",
       onConfirm: async () => {
         try {
-          if (isDefault) await promptApi.useDefault();
+          if (isDefault) await promptApi.useDefault(scope);
           else await promptApi.activate(v.id);
-          toast.success(`${versionLabel(v)} aktif`);
+          toast.success(usesGeneral ? "Prompt Umum dipakai" : `${versionLabel(v)} aktif`);
         } catch (err) {
           toast.error(handleError(err, "Versi belum bisa diaktifkan."));
         }
@@ -233,26 +290,68 @@ export function PromptsView() {
     });
   }
 
-  const rows = data ? [...data.versions, data.default] : [];
+  const scopeDefault = scopeInfo
+    ? {
+        ...scopeInfo.default,
+        adapter_type: scopeInfo.adapter_type,
+        is_active: defaultIsLive(scopeInfo),
+      }
+    : data?.default;
+  const rows = data && scopeDefault ? [...scopeVersions, scopeDefault] : [];
+  const usesGeneralNow =
+    !!scopeInfo && scope !== "" && !scopeInfo.standalone && scopeInfo.default_in_use;
 
   return (
     <div className="mx-auto max-w-6xl space-y-4">
       <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold">Prompt Templates</h1>
         <p className="text-sm text-muted-foreground">
-          Prompt untuk AI Lyrics &amp; Style. Setiap simpan membuat versi baru; versi lama tetap ada
-          untuk rollback, dan setiap job mencatat versi yang dipakai.
+          Prompt untuk AI Lyrics &amp; Style. Setiap AI punya prompt sendiri; setiap simpan membuat
+          versi baru, versi lama tetap ada untuk rollback, dan setiap job mencatat versi yang
+          dipakai.
         </p>
       </div>
+
+      {scopes.length > 0 && (
+        <div className="space-y-2">
+          <div role="tablist" aria-label="AI" className="flex flex-wrap gap-2">
+            {scopes.map((sc) => {
+              const selected = sc.adapter_type === scope;
+              return (
+                <button
+                  key={sc.adapter_type || "general"}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => switchScope(sc)}
+                  className={cn(
+                    "flex flex-col items-start rounded-lg border px-3 py-2 text-left transition-colors",
+                    selected ? "border-primary bg-primary/5" : "hover:bg-accent",
+                  )}
+                >
+                  <span className="text-sm font-medium">{sc.label}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {scopeStatus(sc, data?.versions ?? [])}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          {scopeInfo?.help && <p className="text-xs text-muted-foreground">{scopeInfo.help}</p>}
+        </div>
+      )}
 
       <Card>
         <CardHeader>
           <CardTitle>Versi</CardTitle>
           <CardDescription>
             {data &&
-              (data.default_in_use
-                ? "Belum ada versi tersimpan yang aktif: job memakai default bawaan."
-                : `Aktif: ${versionLabel(data.versions.find((v) => v.is_active)!)}`)}
+              scopeInfo &&
+              (usesGeneralNow
+                ? `Belum ada versi aktif untuk ${scopeInfo.label}: job memakai prompt Umum.`
+                : scopeInfo.default_in_use
+                  ? "Belum ada versi tersimpan yang aktif: job memakai default bawaan."
+                  : `Aktif: ${scopeStatus(scopeInfo, data.versions).replace("Aktif: ", "")}`)}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -268,7 +367,11 @@ export function PromptsView() {
           {data && (
             <ul className="divide-y">
               {rows.map((v) => {
-                const editing = draft?.base.id === v.id && draft.base.version === v.version;
+                const editing =
+                  draft?.base.id === v.id &&
+                  draft.base.version === v.version &&
+                  draft.adapterType === (v.adapter_type ?? "");
+                const generalFallback = v.version === 0 && usesGeneralNow;
                 return (
                   <li
                     key={v.id || "default"}
@@ -292,7 +395,9 @@ export function PromptsView() {
                       </div>
                       <p className="truncate text-xs text-muted-foreground">
                         {v.version === 0
-                          ? "Bawaan aplikasi, dipakai saat tidak ada versi aktif."
+                          ? scope !== "" && !scopeInfo?.standalone
+                            ? "Sama dengan default Umum. Tanpa versi aktif di sini, AI ini memakai prompt Umum yang aktif."
+                            : "Bawaan aplikasi, dipakai saat tidak ada versi aktif."
                           : [v.created_at && dateFmt.format(new Date(v.created_at)), v.note]
                               .filter(Boolean)
                               .join(" · ")}
@@ -303,14 +408,18 @@ export function PromptsView() {
                         <PencilLineIcon aria-hidden />
                         Buka
                       </Button>
-                      {!v.is_active && (
+                      {!v.is_active && !generalFallback && (
                         <Button variant="outline" size="sm" onClick={() => askActivate(v)}>
                           {v.version === 0 ? (
                             <RotateCcwIcon aria-hidden />
                           ) : (
                             <CheckCircle2Icon aria-hidden />
                           )}
-                          {v.version === 0 ? "Pakai default" : "Aktifkan"}
+                          {v.version === 0
+                            ? scope !== "" && !scopeInfo?.standalone
+                              ? "Pakai prompt Umum"
+                              : "Pakai default"
+                            : "Aktifkan"}
                         </Button>
                       )}
                       {v.version > 0 && !v.is_active && (
@@ -338,6 +447,7 @@ export function PromptsView() {
             <CardHeader>
               <CardTitle>Editor</CardTitle>
               <CardDescription>
+                {scopes.find((sc) => sc.adapter_type === draft.adapterType)?.label ?? "Umum"} ·
                 Berdasarkan {versionLabel(draft.base)}
                 {baseArchived && " (sudah diarsipkan)"}
                 {dirty ? " · ada perubahan belum disimpan" : " · belum diubah"}
@@ -456,6 +566,7 @@ export function PromptsView() {
           <PlaygroundPanel
             systemPrompt={draft.system}
             userPrompt={draft.user}
+            adapterType={draft.adapterType}
             draftLabel={
               dirty ? `draft (dari ${versionLabel(draft.base)})` : versionLabel(draft.base)
             }

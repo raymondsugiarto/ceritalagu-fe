@@ -11,13 +11,29 @@ export interface PromptVersion {
   system_prompt: string;
   user_prompt: string;
   note: string;
+  /** "" for the general scope, else the lyrics & style adapter type the version is written for. */
+  adapter_type: string;
   is_active: boolean;
   created_by_admin_id?: string;
   created_at?: string;
 }
 
+/** One AI the admin writes prompts for (backend prompt.Scopes). */
+export interface PromptScope {
+  /** "" = general (Umum), else e.g. "minimax_text", "gemini_text", "lyria_song". */
+  adapter_type: string;
+  label: string;
+  help: string;
+  /** True: without an active version of its own it uses its built-in default, never the general one (Lyria). */
+  standalone: boolean;
+  default: PromptVersion;
+  /** True while the scope has no active version of its own. */
+  default_in_use: boolean;
+}
+
 export interface PromptListOutput {
   versions: PromptVersion[];
+  scopes: PromptScope[];
   default: PromptVersion;
   /** True while no saved version is active: new jobs use the built-in default. */
   default_in_use: boolean;
@@ -29,6 +45,7 @@ export interface CreateVersionInput {
   system_prompt: string;
   user_prompt: string;
   note?: string;
+  adapter_type?: string;
   activate?: boolean;
 }
 
@@ -54,6 +71,8 @@ export interface PlaygroundInput {
   answers: SampleAnswers;
   /** Lyrics & style provider to try; omitted: the active one. */
   lyrics_provider_id?: string;
+  /** Scope of the draft; picks the safety rules and wording the backend adds. */
+  adapter_type?: string;
 }
 
 export interface RenderOutput {
@@ -135,8 +154,10 @@ export const promptApi = {
     );
   },
 
-  async useDefault(): Promise<string> {
-    return (await api.post(`${ROOT}/use-default`, {}, noToken)).message;
+  /** Turns one scope's versions off: it falls back to the general prompt or its built-in default. */
+  async useDefault(adapterType = ""): Promise<string> {
+    const q = adapterType ? `?adapter_type=${encodeURIComponent(adapterType)}` : "";
+    return (await api.post(`${ROOT}/use-default${q}`, {}, noToken)).message;
   },
 
   async archive(id: string): Promise<string> {

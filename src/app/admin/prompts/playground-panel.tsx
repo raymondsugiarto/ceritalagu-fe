@@ -56,6 +56,8 @@ function defaultPick(list: ProviderOutput[]): string {
 interface PlaygroundPanelProps {
   systemPrompt: string;
   userPrompt: string;
+  /** Scope of the draft: "" (general) or the adapter type it is written for, e.g. "lyria_song". */
+  adapterType: string;
   /** Label of what is being tested, e.g. "draft (dari v3)". */
   draftLabel: string;
 }
@@ -64,7 +66,12 @@ interface PlaygroundPanelProps {
  * Sample answers → final prompt → step 1 "Generate Lyrics" (active lyrics & style provider) →
  * step 2 "Generate Music" (active music provider) with the lyrics and style prompt from step 1.
  */
-export function PlaygroundPanel({ systemPrompt, userPrompt, draftLabel }: PlaygroundPanelProps) {
+export function PlaygroundPanel({
+  systemPrompt,
+  userPrompt,
+  adapterType,
+  draftLabel,
+}: PlaygroundPanelProps) {
   const [answers, setAnswers] = React.useState<SampleAnswers>(SAMPLE);
   const [options, setOptions] = React.useState<Options | null>(null);
   const [busy, setBusy] = React.useState<"preview" | "run" | null>(null);
@@ -109,6 +116,13 @@ export function PlaygroundPanel({ systemPrompt, userPrompt, draftLabel }: Playgr
     return () => ctrl.abort();
   }, []);
 
+  // A prompt written for one AI is tried on that AI: switching the scope picks its provider.
+  React.useEffect(() => {
+    if (!providers || !adapterType) return;
+    const same = providers.lyrics.filter((p) => p.adapter_type === adapterType);
+    if (same.length > 0) setLyricsProviderId(defaultPick(same));
+  }, [adapterType, providers]);
+
   React.useEffect(() => () => abortRef.current?.abort(), []);
 
   function set<K extends keyof SampleAnswers>(key: K, value: SampleAnswers[K]) {
@@ -126,6 +140,7 @@ export function PlaygroundPanel({ systemPrompt, userPrompt, draftLabel }: Playgr
       user_prompt: userPrompt,
       answers,
       lyrics_provider_id: lyricsProviderId,
+      adapter_type: adapterType,
     };
     try {
       if (mode === "preview") {
@@ -145,8 +160,11 @@ export function PlaygroundPanel({ systemPrompt, userPrompt, draftLabel }: Playgr
 
   const empty = !systemPrompt.trim() || !userPrompt.trim();
   // Lyria writes the lyrics and the song in one call, so its music generator is switched off.
-  const lyriaLyrics =
-    providers?.lyrics.find((p) => p.id === lyricsProviderId)?.adapter_type === "lyria_song";
+  const pickedAdapter = providers?.lyrics.find((p) => p.id === lyricsProviderId)?.adapter_type;
+  const lyriaLyrics = pickedAdapter === "lyria_song";
+  // The general prompt asks for JSON, which Lyria does not return; a scoped prompt is for its own AI.
+  const scopeMismatch =
+    !!pickedAdapter && (adapterType ? pickedAdapter !== adapterType : lyriaLyrics);
   const effectiveMusicId = lyriaLyrics ? MUSIC_OFF : musicChoice;
 
   return (
@@ -165,6 +183,11 @@ export function PlaygroundPanel({ systemPrompt, userPrompt, draftLabel }: Playgr
             value={lyricsProviderId}
             items={providers?.lyrics}
             disabled={busy !== null}
+            hint={
+              scopeMismatch
+                ? "Prompt ini ditulis untuk AI lain. Di produksi provider ini memakai prompt-nya sendiri, jadi hasilnya tidak mewakili produksi."
+                : undefined
+            }
             onChange={setLyricsProviderId}
           />
           <ProviderSelect
