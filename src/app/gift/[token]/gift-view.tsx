@@ -7,12 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useApiError } from "@/hooks/use-api-error";
 import { ApiError } from "@/lib/api";
-import { giftApi, type GiftSongOutput } from "@/lib/gift-api";
+import { cleanPassCodeInput, giftApi, isValidPassCode, type GiftSongOutput } from "@/lib/gift-api";
 
 type Phase = "loading" | "code" | "ready" | "notFound";
-
-// Same alphabet as the server (no 0, O, 1, I).
-const CODE_PATTERN = /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{5}$/;
 
 /** Recipient page: enter the pass code, then play the full song and read its lyrics. */
 export function GiftView({ token }: { token: string }) {
@@ -46,7 +43,7 @@ export function GiftView({ token }: { token: string }) {
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!CODE_PATTERN.test(code)) {
+    if (!isValidPassCode(code)) {
       setError(t("codeFormat"));
       return;
     }
@@ -84,7 +81,7 @@ export function GiftView({ token }: { token: string }) {
             autoCapitalize="characters"
             placeholder="ABC23"
             className="font-mono text-lg tracking-[0.3em] uppercase"
-            onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5))}
+            onChange={(e) => setCode(cleanPassCodeInput(e.target.value))}
           />
           {error && (
             <p role="alert" className="text-sm text-destructive">

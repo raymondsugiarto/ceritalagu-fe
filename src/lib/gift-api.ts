@@ -90,3 +90,16 @@ export function toGiftRows(list: GiftListOutput): GiftRow[] {
     openedCount: s.gift?.opened_count ?? 0,
   }));
 }
+
+// Same alphabet as the server (no 0, O, 1, I).
+const PASS_CODE_PATTERN = /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{5}$/;
+
+/** True when code is a valid pass code. Callers clean the input first. */
+export function isValidPassCode(code: string): boolean {
+  return PASS_CODE_PATTERN.test(code);
+}
+
+/** Cleans typed input: uppercase, letters and digits only, at most 5 characters. */
+export function cleanPassCodeInput(raw: string): string {
+  return raw.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5);
+}

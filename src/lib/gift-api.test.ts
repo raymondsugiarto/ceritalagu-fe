@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { giftApi, toGiftRows } from "./gift-api";
+import { cleanPassCodeInput, giftApi, isValidPassCode, toGiftRows } from "./gift-api";
 
 function mockFetch(data: unknown) {
   const fn = vi.fn().mockImplementation(
@@ -74,5 +74,19 @@ describe("toGiftRows", () => {
     expect(rows).toHaveLength(2);
     expect(rows[0]).toMatchObject({ songId: "s1", hasGift: false });
     expect(rows[1]).toMatchObject({ songId: "s2", hasGift: true, linkPath: "/gift/t2" });
+  });
+});
+
+describe("pass code input", () => {
+  it("cleanPassCodeInput uppercases, drops characters outside letters and digits, and keeps 5", () => {
+    expect(cleanPassCodeInput("ab-2c3x9")).toBe("AB2C3");
+    expect(cleanPassCodeInput("  q w e r t y ")).toBe("QWERT");
+  });
+
+  it("isValidPassCode excludes 0, O, 1 and I", () => {
+    expect(isValidPassCode("AB2C3")).toBe(true);
+    expect(isValidPassCode("AB0C3")).toBe(false);
+    expect(isValidPassCode("ABIC3")).toBe(false);
+    expect(isValidPassCode("ABCD")).toBe(false);
   });
 });

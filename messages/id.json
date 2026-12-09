@@ -1566,6 +1566,45 @@
       "notFound": "Gift ini tidak ditemukan atau sudah dicabut.",
       "download": "Unduh MP3",
       "lyrics": "Lirik"
+    },
+    "panel": {
+      "signInPrompt": "Masuk untuk mengirim lagu ini sebagai gift.",
+      "signIn": "Masuk",
+      "send": "Kirim sebagai gift",
+      "sending": "Membuat…",
+      "setCodeTitle": "Atur kode gift",
+      "setCodeHint": "Buat kode 5 karakter. Penerima perlu kode ini untuk membuka lagu.",
+      "codeLabel": "Kode gift",
+      "saveCode": "Simpan kode",
+      "linkTitle": "Link gift",
+      "copy": "Salin link",
+      "copied": "Tersalin",
+      "manage": "Kelola di Gift Saya"
+    },
+    "menu": {
+      "title": "Gift Saya",
+      "intro": "Lagu yang sudah kamu beli. Kirim sebagai gift, atur kodenya, atau cabut kapan saja.",
+      "signInPrompt": "Masuk untuk melihat lagu dan gift kamu.",
+      "signIn": "Masuk",
+      "empty": "Belum ada lagu yang dibeli.",
+      "statusNone": "Belum dikirim",
+      "statusActive": "Aktif",
+      "statusRevoked": "Dicabut",
+      "paidOn": "Dibeli {date}",
+      "openedCount": "Dibuka {count} kali",
+      "create": "Buat gift",
+      "link": "Link",
+      "copy": "Salin",
+      "copied": "Tersalin",
+      "noCodeYet": "Atur kode sebelum membagikan link.",
+      "changeCode": "Ubah kode",
+      "saveCode": "Simpan kode",
+      "revoke": "Cabut gift",
+      "revokeConfirm": "Cabut gift ini? Link dan kode tidak bisa dipakai lagi.",
+      "revoked": "Gift dicabut.",
+      "codeLabel": "Kode gift",
+      "codeFormat": "Kode harus 5 karakter huruf atau angka.",
+      "openSong": "Buka lagu"
     }
   }
 }

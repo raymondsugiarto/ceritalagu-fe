@@ -1566,6 +1566,45 @@
       "notFound": "This gift was not found or has been revoked.",
       "download": "Download MP3",
       "lyrics": "Lyrics"
+    },
+    "panel": {
+      "signInPrompt": "Sign in to send this song as a gift.",
+      "signIn": "Sign in",
+      "send": "Send as a gift",
+      "sending": "Creating…",
+      "setCodeTitle": "Set the gift code",
+      "setCodeHint": "Choose a 5-character code. The recipient needs it to open the song.",
+      "codeLabel": "Gift code",
+      "saveCode": "Save code",
+      "linkTitle": "Gift link",
+      "copy": "Copy link",
+      "copied": "Copied",
+      "manage": "Manage in My Gifts"
+    },
+    "menu": {
+      "title": "My Gifts",
+      "intro": "Songs you have bought. Send one as a gift, change its code, or revoke it at any time.",
+      "signInPrompt": "Sign in to see your songs and gifts.",
+      "signIn": "Sign in",
+      "empty": "You have no purchased songs yet.",
+      "statusNone": "Not sent yet",
+      "statusActive": "Active",
+      "statusRevoked": "Revoked",
+      "paidOn": "Bought {date}",
+      "openedCount": "Opened {count} times",
+      "create": "Create gift",
+      "link": "Link",
+      "copy": "Copy",
+      "copied": "Copied",
+      "noCodeYet": "Set a code before you share the link.",
+      "changeCode": "Change code",
+      "saveCode": "Save code",
+      "revoke": "Revoke gift",
+      "revokeConfirm": "Revoke this gift? The link and code will stop working.",
+      "revoked": "Gift revoked.",
+      "codeLabel": "Gift code",
+      "codeFormat": "The code must be 5 letters or digits.",
+      "openSong": "Open song"
     }
   }
 }
