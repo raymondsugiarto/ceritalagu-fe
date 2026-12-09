@@ -461,7 +461,10 @@
       "finishing": {
         "label": "Sentuhan akhir",
         "detail": "Menyiapkan preview sampai reff pertama untukmu",
-        "tips": ["Merapikan suara…", "Hampir selesai…"]
+        "tips": [
+          "Merapikan suara…",
+          "Hampir selesai…"
+        ]
       }
     },
     "preparingTip": "Menyiapkan studio untuk lagumu…",
@@ -1549,6 +1552,20 @@
           }
         ]
       }
+    }
+  },
+  "gift": {
+    "recipient": {
+      "title": "Kamu menerima lagu",
+      "codeHint": "Masukkan kode 5 karakter yang dikirim bersama link ini.",
+      "codeLabel": "Kode gift",
+      "codeFormat": "Kode harus 5 karakter huruf atau angka.",
+      "open": "Buka lagu",
+      "opening": "Membuka…",
+      "loading": "Memuat…",
+      "notFound": "Gift ini tidak ditemukan atau sudah dicabut.",
+      "download": "Unduh MP3",
+      "lyrics": "Lirik"
     }
   }
 }

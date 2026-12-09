@@ -461,7 +461,10 @@
       "finishing": {
         "label": "Finishing touches",
         "detail": "Preparing your preview up to the first chorus",
-        "tips": ["Polishing the sound…", "Nearly done…"]
+        "tips": [
+          "Polishing the sound…",
+          "Nearly done…"
+        ]
       }
     },
     "preparingTip": "Getting the studio ready for your song…",
@@ -1549,6 +1552,20 @@
           }
         ]
       }
+    }
+  },
+  "gift": {
+    "recipient": {
+      "title": "You received a song",
+      "codeHint": "Enter the 5-character code sent with this link.",
+      "codeLabel": "Gift code",
+      "codeFormat": "The code must be 5 letters or digits.",
+      "open": "Open song",
+      "opening": "Opening…",
+      "loading": "Loading…",
+      "notFound": "This gift was not found or has been revoked.",
+      "download": "Download MP3",
+      "lyrics": "Lyrics"
     }
   }
 }

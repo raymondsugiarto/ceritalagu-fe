@@ -12,6 +12,9 @@
 const TOKEN_KEY = "app.token";
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "/api/v1";
 
+/** API base path, for building links the browser opens directly (e.g. an audio src). */
+export const API_BASE_URL = BASE_URL;
+
 // ---- Shared contract (mirrors go-fiber-baseline internal/{response,apperror,pagination}) ----
 
 export type ApiCode =
