@@ -309,7 +309,7 @@ export function SongView({ songId, orderId, demo }: SongViewProps) {
             <UnlockPanel songId={songId} pricing={pricing} demo={!!demo} />
           )}
 
-          {song.is_unlocked && !demo && <GiftPanel songId={songId} />}
+          {song.is_unlocked && <GiftPanel songId={songId} demo={!!demo} />}
         </div>
 
         <div className="space-y-6">
