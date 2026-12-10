@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
@@ -314,7 +315,15 @@ function EmailPasswordForm({
 
       {withPassword && (
         <div className="space-y-2 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-1">
-          <Label htmlFor="password">{t("password")}</Label>
+          <div className="flex items-center justify-between">
+            <Label htmlFor="password">{t("password")}</Label>
+            <Link
+              href="/login/forgot-password"
+              className="text-xs font-medium text-primary hover:underline"
+            >
+              {t("forgotLink")}
+            </Link>
+          </div>
           <div className="relative">
             <Input
               id="password"
