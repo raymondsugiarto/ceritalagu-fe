@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanPassCodeInput, giftApi, isValidPassCode, toGiftRows } from "./gift-api";
+import { cleanPassCodeInput, giftApi, isValidPassCode, passCodeProblem, toGiftRows } from "./gift-api";
 
 function mockFetch(data: unknown) {
   const fn = vi.fn().mockImplementation(
@@ -81,6 +81,14 @@ describe("pass code input", () => {
   it("cleanPassCodeInput uppercases, drops characters outside letters and digits, and keeps 5", () => {
     expect(cleanPassCodeInput("ab-2c3x9")).toBe("AB2C3");
     expect(cleanPassCodeInput("  q w e r t y ")).toBe("QWERT");
+  });
+
+  it("passCodeProblem explains why a typed code cannot be saved", () => {
+    expect(passCodeProblem("")).toBeNull();
+    expect(passCodeProblem("AB2C3")).toBeNull();
+    expect(passCodeProblem("OPPPP")).toBe("chars");
+    expect(passCodeProblem("AB1C")).toBe("chars");
+    expect(passCodeProblem("ABC")).toBe("length");
   });
 
   it("isValidPassCode excludes 0, O, 1 and I", () => {
