@@ -134,7 +134,8 @@ function SongCard({ song, onChanged }: { song: PlaygroundSongOutput; onChanged: 
   const [caption, setCaption] = React.useState(song.caption);
   const [show, setShow] = React.useState(song.show_on_landing);
   const [order, setOrder] = React.useState(String(song.landing_order));
-  const [busy, setBusy] = React.useState<"save" | "archive" | null>(null);
+  const [busy, setBusy] = React.useState<"save" | "archive" | "assign" | null>(null);
+  const [assignEmail, setAssignEmail] = React.useState("");
 
   const dirty =
     title !== song.title ||
@@ -155,6 +156,28 @@ function SongCard({ song, onChanged }: { song: PlaygroundSongOutput; onChanged: 
       onChanged();
     } catch (err) {
       toast.error(errorMessage(err, "Gagal menyimpan."));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function assign() {
+    const email = assignEmail.trim();
+    if (!email) return;
+    if (
+      !window.confirm(
+        `Berikan "${song.title}" ke ${email}? Lagu masuk ke daftar lagunya dan bisa dikirim sebagai gift. Sampel hanya bisa diberikan sekali.`,
+      )
+    )
+      return;
+    setBusy("assign");
+    try {
+      await playgroundApi.assign(song.id, email);
+      toast.success("Lagu sudah diberikan");
+      setAssignEmail("");
+      onChanged();
+    } catch (err) {
+      toast.error(errorMessage(err, "Gagal memberikan lagu."));
     } finally {
       setBusy(null);
     }
@@ -273,6 +296,36 @@ function SongCard({ song, onChanged }: { song: PlaygroundSongOutput; onChanged: 
               Simpan
             </Button>
           </div>
+        </div>
+        <div className="space-y-2 rounded-lg border border-dashed p-3">
+          {song.assigned_user_email ? (
+            <p className="text-sm">
+              Sudah diberikan ke <span className="font-medium">{song.assigned_user_email}</span>
+              {song.assigned_at ? ` pada ${formatDateTime(song.assigned_at)}` : ""}.
+            </p>
+          ) : (
+            <div className="flex flex-wrap items-end gap-2">
+              <div className="min-w-60 flex-1 space-y-1.5">
+                <Label htmlFor={id("assign")}>Berikan ke pengguna (email)</Label>
+                <Input
+                  id={id("assign")}
+                  type="email"
+                  value={assignEmail}
+                  maxLength={254}
+                  placeholder="nama@email.com"
+                  onChange={(e) => setAssignEmail(e.target.value)}
+                />
+              </div>
+              <Button
+                size="sm"
+                disabled={!assignEmail.trim() || busy !== null}
+                onClick={() => void assign()}
+              >
+                {busy === "assign" ? <Loader2Icon className="animate-spin" aria-hidden /> : null}
+                Berikan
+              </Button>
+            </div>
+          )}
         </div>
         <p className="text-xs text-muted-foreground">
           {[song.provider, song.model, song.format.toUpperCase(), formatDateTime(song.created_at)]
