@@ -8,6 +8,8 @@ import { Input } from "@/components/ui/input";
 import { useApiError } from "@/hooks/use-api-error";
 import { useCustomer } from "@/hooks/use-customer";
 import { cleanPassCodeInput, giftApi, isValidPassCode, passCodeProblem, type GiftOutput } from "@/lib/gift-api";
+import { useGiftAnimations } from "@/lib/use-gift-animations";
+import { AnimationPicker } from "@/components/gift/animation-picker";
 
 // Demo (sample preview): no API calls, so the admin can show the flow on a sample that is not a customer song.
 const DEMO_GIFT: GiftOutput = {
@@ -17,6 +19,7 @@ const DEMO_GIFT: GiftOutput = {
   link_path: "/gift/demo-link",
   status: "active",
   has_pass_code: false,
+  animation_code: "envelope",
   opened_count: 0,
 };
 
@@ -28,6 +31,8 @@ export function GiftPanel({ songId, demo = false }: { songId: string; demo?: boo
   const { state } = useCustomer();
   const [gift, setGift] = React.useState<GiftOutput | null>(null);
   const [code, setCode] = React.useState("");
+  const animations = useGiftAnimations();
+  const [animation, setAnimation] = React.useState("envelope");
   const [error, setError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
@@ -80,7 +85,7 @@ export function GiftPanel({ songId, demo = false }: { songId: string; demo?: boo
             run(() =>
               demo
                 ? Promise.resolve({ ...gift, has_pass_code: true })
-                : giftApi.setPassCode(gift.id, code),
+                : giftApi.setPassCode(gift.id, code, animation),
             );
           }}
         >
@@ -99,6 +104,13 @@ export function GiftPanel({ songId, demo = false }: { songId: string; demo?: boo
               {passCodeProblem(code) === "chars" ? tCode("chars") : tCode("length")}
             </p>
           )}
+          <AnimationPicker
+            label={t("animationLabel")}
+            options={animations}
+            value={animation}
+            onChange={setAnimation}
+            disabled={busy}
+          />
           <Button type="submit" disabled={busy || !isValidPassCode(code)}>
             {t("saveCode")}
           </Button>

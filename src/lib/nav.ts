@@ -1,6 +1,7 @@
 import {
   BotIcon,
   Disc3Icon,
+  GiftIcon,
   FileTextIcon,
   HandshakeIcon,
   HomeIcon,
@@ -39,6 +40,7 @@ export const NAV_ITEMS: NavItem[] = [
     section: "Konten & AI",
   },
   { title: "Data Master", href: "/admin/master-data", icon: MusicIcon, section: "Konten & AI" },
+  { title: "Animasi Kado", href: "/admin/gift-animations", icon: GiftIcon, section: "Konten & AI" },
   { title: "Harga", href: "/admin/pricing", icon: TagIcon, section: "Bisnis" },
   { title: "Voucher", href: "/admin/vouchers", icon: TicketPercentIcon, section: "Bisnis" },
   { title: "Afiliasi", href: "/admin/affiliates", icon: HandshakeIcon, section: "Bisnis" },

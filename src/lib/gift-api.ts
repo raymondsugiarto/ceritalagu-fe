@@ -13,8 +13,16 @@ export interface GiftOutput {
   status: GiftStatus;
   /** False until the buyer sets a pass code; the link does not open before that. */
   has_pass_code: boolean;
+  /** Opening animation the buyer chose ("" for gifts made before animations existed). */
+  animation_code: string;
   opened_count: number;
   last_opened_at?: string;
+}
+
+/** One opening animation from the master list. */
+export interface GiftAnimation {
+  code: string;
+  name: string;
 }
 
 export interface PurchasedSongOutput {
@@ -33,6 +41,8 @@ export interface GiftSongOutput {
   title: string;
   lyrics: string;
   duration_sec: number;
+  /** The animation the recipient sees on opening ("" falls back to the envelope). */
+  animation_code: string;
 }
 
 /** A Gift Menu row: one purchased song, with its gift when there is one. */
@@ -45,14 +55,42 @@ export interface GiftRow {
   linkPath?: string;
   status?: GiftStatus;
   hasPassCode: boolean;
+  animationCode: string;
   openedCount: number;
+}
+
+/** An animation as the admin sees it (with id and state). */
+export interface GiftAnimationAdmin {
+  id: string;
+  code: string;
+  name: string;
+  sort_order: number;
+  is_active: boolean;
+}
+
+export interface UpdateGiftAnimationInput {
+  name?: string;
+  sort_order?: number;
+  is_active?: boolean;
 }
 
 // The recipient has no account. Their requests must not carry a buyer's signed-in token.
 const noToken = { token: null } as const;
 
+/** Admin master list of gift animations (super admin). Code is fixed. */
+export const giftAnimationAdminApi = {
+  list: async () =>
+    unwrap(await api.get<GiftAnimationAdmin[]>("/admin/gift-animations", noToken)),
+
+  update: async (id: string, input: UpdateGiftAnimationInput) =>
+    unwrap(await api.patch<GiftAnimationAdmin>(`/admin/gift-animations/${id}`, input, noToken)),
+};
+
 export const giftApi = {
   // ---- Recipient (anonymous; gift_access cookie is set by open) ----
+
+  /** Public master list of animations a buyer can choose. */
+  animations: async () => unwrap(await api.get<GiftAnimation[]>("/gift-animations", noToken)),
 
   get: async (token: string) =>
     unwrap(await api.get<GiftSongOutput>(`/gifts/${token}`, noToken)),
@@ -70,8 +108,13 @@ export const giftApi = {
 
   create: async (songId: string) => unwrap(await api.post<GiftOutput>(`/songs/${songId}/gift`)),
 
-  setPassCode: async (giftId: string, passCode: string) =>
-    unwrap(await api.put<GiftOutput>(`/gifts/${giftId}/pass-code`, { pass_code: passCode })),
+  setPassCode: async (giftId: string, passCode: string, animationCode: string) =>
+    unwrap(
+      await api.put<GiftOutput>(`/gifts/${giftId}/pass-code`, {
+        pass_code: passCode,
+        animation_code: animationCode,
+      }),
+    ),
 
   revoke: async (giftId: string) => unwrap(await api.post<GiftOutput>(`/gifts/${giftId}/revoke`)),
 };
@@ -87,6 +130,7 @@ export function toGiftRows(list: GiftListOutput): GiftRow[] {
     linkPath: s.gift?.link_path,
     status: s.gift?.status,
     hasPassCode: s.gift?.has_pass_code ?? false,
+    animationCode: s.gift?.animation_code ?? "",
     openedCount: s.gift?.opened_count ?? 0,
   }));
 }

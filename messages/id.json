@@ -1579,7 +1579,8 @@
       "linkTitle": "Link gift",
       "copy": "Salin link",
       "copied": "Tersalin",
-      "manage": "Kelola di Gift Saya"
+      "manage": "Kelola di Gift Saya",
+      "animationLabel": "Animasi pembukaan"
     },
     "menu": {
       "title": "Gift Saya",
@@ -1604,7 +1605,8 @@
       "revoked": "Gift dicabut.",
       "codeLabel": "Kode gift",
       "codeFormat": "Kode harus 5 karakter huruf atau angka.",
-      "openSong": "Buka lagu"
+      "openSong": "Buka lagu",
+      "animationLabel": "Animasi pembukaan"
     },
     "passCodeError": {
       "chars": "Huruf O, I, 0, dan 1 tidak dipakai. Gunakan huruf lain atau angka 2 sampai 9.",

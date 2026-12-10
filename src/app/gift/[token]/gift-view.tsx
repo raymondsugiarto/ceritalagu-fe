@@ -8,8 +8,9 @@ import { Input } from "@/components/ui/input";
 import { useApiError } from "@/hooks/use-api-error";
 import { ApiError } from "@/lib/api";
 import { cleanPassCodeInput, giftApi, isValidPassCode, passCodeProblem, type GiftSongOutput } from "@/lib/gift-api";
+import { GiftReveal } from "./gift-reveal";
 
-type Phase = "loading" | "code" | "ready" | "notFound";
+type Phase = "loading" | "code" | "reveal" | "ready" | "notFound";
 
 /** Recipient page: enter the pass code, then play the full song and read its lyrics. */
 export function GiftView({ token }: { token: string }) {
@@ -53,7 +54,7 @@ export function GiftView({ token }: { token: string }) {
     try {
       await giftApi.open(token, code);
       setSong(await giftApi.get(token));
-      setPhase("ready");
+      setPhase("reveal");
     } catch (err) {
       setError(errorText(err));
     } finally {
@@ -98,6 +99,10 @@ export function GiftView({ token }: { token: string }) {
             {busy ? t("opening") : t("open")}
           </Button>
         </form>
+      )}
+
+      {phase === "reveal" && song && (
+        <GiftReveal animation={song.animation_code || "envelope"} onDone={() => setPhase("ready")} />
       )}
 
       {phase === "ready" && song && (

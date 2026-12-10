@@ -50,11 +50,11 @@ describe("giftApi (buyer)", () => {
 
   it("setPassCode() puts the code in the body", async () => {
     const fetchFn = mockFetch({ id: "g1" });
-    await giftApi.setPassCode("g1", "ab2c3");
+    await giftApi.setPassCode("g1", "ab2c3", "gift_box");
     const [url, init] = fetchFn.mock.calls[0]! as [string, RequestInit];
     expect(new URL(url).pathname).toBe("/api/v1/gifts/g1/pass-code");
     expect(init.method).toBe("PUT");
-    expect(JSON.parse(init.body as string)).toEqual({ pass_code: "ab2c3" });
+    expect(JSON.parse(init.body as string)).toEqual({ pass_code: "ab2c3", animation_code: "gift_box" });
   });
 });
 
@@ -67,7 +67,7 @@ describe("toGiftRows", () => {
           song_id: "s2",
           title: "B",
           paid_at: "2026-12-02T00:00:00Z",
-          gift: { id: "g2", song_id: "s2", token: "t2", link_path: "/gift/t2", status: "active", has_pass_code: true, opened_count: 0 },
+          gift: { id: "g2", song_id: "s2", token: "t2", link_path: "/gift/t2", status: "active", has_pass_code: true, animation_code: "envelope", opened_count: 0 },
         },
       ],
     });

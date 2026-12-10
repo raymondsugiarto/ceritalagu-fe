@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useApiError } from "@/hooks/use-api-error";
 import { useCustomer } from "@/hooks/use-customer";
+import { useGiftAnimations } from "@/lib/use-gift-animations";
+import { AnimationPicker } from "@/components/gift/animation-picker";
 import {
   cleanPassCodeInput,
   passCodeProblem,
@@ -111,6 +113,8 @@ function GiftRowCard({
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [code, setCode] = React.useState("");
+  const animations = useGiftAnimations();
+  const [animation, setAnimation] = React.useState(row.animationCode || "envelope");
   const [copied, setCopied] = React.useState(false);
   const link = row.linkPath ? `${window.location.origin}${row.linkPath}` : "";
   const active = row.hasGift && row.status === "active";
@@ -184,9 +188,18 @@ function GiftRowCard({
             onSubmit={(e) => {
               e.preventDefault();
               if (!row.giftId || !isValidPassCode(code)) return;
-              run(() => giftApi.setPassCode(row.giftId!, code));
+              run(() => giftApi.setPassCode(row.giftId!, code, animation));
             }}
           >
+            <div className="basis-full">
+              <AnimationPicker
+                label={t("animationLabel")}
+                options={animations}
+                value={animation}
+                onChange={setAnimation}
+                disabled={busy}
+              />
+            </div>
             <label className="flex flex-col gap-1 text-sm">
               {t("codeLabel")}
               <Input
