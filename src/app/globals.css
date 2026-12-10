@@ -148,3 +148,52 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Gift opening animations (recipient page). Each token runs once and holds its end state. */
+@theme {
+  --animate-gift-fade-out: gift-fade-out 0.4s 2.2s forwards;
+  --animate-gift-flap: gift-flap-open 0.7s 0.3s forwards;
+  --animate-gift-letter: gift-letter-up 0.8s 1s forwards;
+  --animate-gift-shake: gift-shake 0.6s 0.2s;
+  --animate-gift-lid: gift-lid-off 0.9s 1s forwards;
+  --animate-gift-card: gift-card-open 0.9s 0.4s forwards;
+
+  @keyframes gift-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes gift-flap-open {
+    to {
+      transform: rotateX(180deg);
+    }
+  }
+  @keyframes gift-letter-up {
+    to {
+      transform: translateY(-5.5rem);
+    }
+  }
+  @keyframes gift-shake {
+    0%,
+    100% {
+      transform: rotate(0);
+    }
+    25% {
+      transform: rotate(-4deg);
+    }
+    75% {
+      transform: rotate(4deg);
+    }
+  }
+  @keyframes gift-lid-off {
+    to {
+      transform: translateY(-7rem) rotate(-22deg);
+      opacity: 0;
+    }
+  }
+  @keyframes gift-card-open {
+    to {
+      transform: rotateY(-165deg);
+    }
+  }
+}
