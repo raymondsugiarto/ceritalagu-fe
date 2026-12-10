@@ -7,9 +7,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useApiError } from "@/hooks/use-api-error";
 import { ApiError } from "@/lib/api";
-import { cleanPassCodeInput, giftApi, isValidPassCode, passCodeProblem, type GiftSongOutput } from "@/lib/gift-api";
+import {
+  cleanPassCodeInput,
+  giftApi,
+  isValidPassCode,
+  passCodeProblem,
+  type GiftSongOutput,
+} from "@/lib/gift-api";
 import { GiftReveal } from "./gift-reveal";
 
+// reveal: the gift is shown with its animation and a "Buka" button; ready: the song itself.
 type Phase = "loading" | "code" | "reveal" | "ready" | "notFound";
 
 /** Recipient page: enter the pass code, then play the full song and read its lyrics. */
@@ -22,6 +29,7 @@ export function GiftView({ token }: { token: string }) {
   const [code, setCode] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
+  const [canOpen, setCanOpen] = React.useState(false);
 
   // Already unlocked on this device (cookie still valid) → show the song; otherwise ask for the code.
   // A 404 means the link is gone or revoked.
@@ -31,7 +39,9 @@ export function GiftView({ token }: { token: string }) {
       (s) => {
         if (cancelled) return;
         setSong(s);
-        setPhase("ready");
+        // Even on this device the gift opens with its animation first, never straight to the song.
+        setCanOpen(false);
+        setPhase("reveal");
       },
       (err: unknown) => {
         if (cancelled) return;
@@ -54,6 +64,7 @@ export function GiftView({ token }: { token: string }) {
     try {
       await giftApi.open(token, code);
       setSong(await giftApi.get(token));
+      setCanOpen(false);
       setPhase("reveal");
     } catch (err) {
       setError(errorText(err));
@@ -66,9 +77,7 @@ export function GiftView({ token }: { token: string }) {
     <CustomerShell width="md" centered actions={<span />}>
       {phase === "loading" && <p className="text-center text-muted-foreground">{t("loading")}</p>}
 
-      {phase === "notFound" && (
-        <p className="text-center text-muted-foreground">{t("notFound")}</p>
-      )}
+      {phase === "notFound" && <p className="text-center text-muted-foreground">{t("notFound")}</p>}
 
       {phase === "code" && (
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
@@ -102,7 +111,19 @@ export function GiftView({ token }: { token: string }) {
       )}
 
       {phase === "reveal" && song && (
-        <GiftReveal animation={song.animation_code || "envelope"} onDone={() => setPhase("ready")} />
+        <section className="flex flex-col items-center gap-6">
+          <GiftReveal
+            animation={song.animation_code || "envelope"}
+            onDone={() => setCanOpen(true)}
+          />
+          <Button
+            onClick={() => setPhase("ready")}
+            disabled={!canOpen}
+            className="h-12 w-full max-w-xs rounded-xl"
+          >
+            {t("reveal")}
+          </Button>
+        </section>
       )}
 
       {phase === "ready" && song && (
@@ -117,7 +138,9 @@ export function GiftView({ token }: { token: string }) {
           </a>
           <div>
             <h2 className="mb-2 text-lg font-semibold">{t("lyrics")}</h2>
-            <pre className="font-sans text-base leading-relaxed whitespace-pre-wrap">{song.lyrics}</pre>
+            <pre className="font-sans text-base leading-relaxed whitespace-pre-wrap">
+              {song.lyrics}
+            </pre>
           </div>
         </section>
       )}

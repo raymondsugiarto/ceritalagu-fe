@@ -1589,7 +1589,8 @@
       "loading": "Memuat…",
       "notFound": "Gift ini tidak ditemukan atau sudah dicabut.",
       "download": "Unduh MP3",
-      "lyrics": "Lirik"
+      "lyrics": "Lirik",
+      "reveal": "Buka"
     },
     "panel": {
       "signInPrompt": "Masuk untuk mengirim lagu ini sebagai gift.",
