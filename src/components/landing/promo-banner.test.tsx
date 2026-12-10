@@ -66,9 +66,7 @@ describe("landing promo banner", () => {
     await render();
 
     expect(container.textContent).toContain("HEMAT10");
-    // Intl renders IDR with a non-breaking space, so match loosely.
-    expect(container.textContent).toMatch(/Get\s+IDR\s*10,000\s+off your first song/);
-    expect(container.textContent).toMatch(/drops to\s+IDR\s*39,000/);
+    expect(container.textContent).toMatch(/Get\s+20%\s+off your first song/);
 
     await act(async () => {
       container.querySelector("button")?.click();

@@ -27,6 +27,7 @@ import { cn } from "@/lib/utils";
 import { LyricsCard } from "./lyrics-card";
 import { SongPlayer } from "./song-player";
 import { UnlockPanel } from "./unlock-panel";
+import { GiftPanel } from "./gift-panel";
 
 /** After DOKU sends the buyer back, poll the order until DOKU confirms (≈1 minute). */
 const ORDER_POLL_MS = 3000;
@@ -307,6 +308,8 @@ export function SongView({ songId, orderId, demo }: SongViewProps) {
           {!song.is_unlocked && payment.kind !== "checking" && (
             <UnlockPanel songId={songId} pricing={pricing} demo={!!demo} />
           )}
+
+          {song.is_unlocked && !demo && <GiftPanel songId={songId} />}
         </div>
 
         <div className="space-y-6">
