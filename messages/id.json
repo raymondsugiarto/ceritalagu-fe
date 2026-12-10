@@ -1605,6 +1605,10 @@
       "codeLabel": "Kode gift",
       "codeFormat": "Kode harus 5 karakter huruf atau angka.",
       "openSong": "Buka lagu"
+    },
+    "passCodeError": {
+      "chars": "Huruf O, I, 0, dan 1 tidak dipakai. Gunakan huruf lain atau angka 2 sampai 9.",
+      "length": "Kode harus tepat 5 karakter."
     }
   }
 }

@@ -10,6 +10,7 @@ import { useApiError } from "@/hooks/use-api-error";
 import { useCustomer } from "@/hooks/use-customer";
 import {
   cleanPassCodeInput,
+  passCodeProblem,
   giftApi,
   isValidPassCode,
   toGiftRows,
@@ -105,6 +106,7 @@ function GiftRowCard({
   onChange: (gift: GiftOutput) => void;
 }) {
   const t = useTranslations("gift.menu");
+  const tCode = useTranslations("gift.passCodeError");
   const { errorText } = useApiError();
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -195,6 +197,11 @@ function GiftRowCard({
                 onChange={(e) => setCode(cleanPassCodeInput(e.target.value))}
               />
             </label>
+            {passCodeProblem(code) && (
+              <p role="alert" className="basis-full text-sm text-destructive">
+                {passCodeProblem(code) === "chars" ? tCode("chars") : tCode("length")}
+              </p>
+            )}
             <Button type="submit" variant="outline" disabled={busy || !isValidPassCode(code)}>
               {row.hasPassCode ? t("changeCode") : t("saveCode")}
             </Button>

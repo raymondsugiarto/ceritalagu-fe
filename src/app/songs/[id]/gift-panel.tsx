@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useApiError } from "@/hooks/use-api-error";
 import { useCustomer } from "@/hooks/use-customer";
-import { cleanPassCodeInput, giftApi, isValidPassCode, type GiftOutput } from "@/lib/gift-api";
+import { cleanPassCodeInput, giftApi, isValidPassCode, passCodeProblem, type GiftOutput } from "@/lib/gift-api";
 
 // Demo (sample preview): no API calls, so the admin can show the flow on a sample that is not a customer song.
 const DEMO_GIFT: GiftOutput = {
@@ -23,6 +23,7 @@ const DEMO_GIFT: GiftOutput = {
 /** Send this paid song as a gift: create the link, then set its pass code. Shown only once unlocked. */
 export function GiftPanel({ songId, demo = false }: { songId: string; demo?: boolean }) {
   const t = useTranslations("gift.panel");
+  const tCode = useTranslations("gift.passCodeError");
   const { errorText } = useApiError();
   const { state } = useCustomer();
   const [gift, setGift] = React.useState<GiftOutput | null>(null);
@@ -93,6 +94,11 @@ export function GiftPanel({ songId, demo = false }: { songId: string; demo?: boo
             className="font-mono text-lg tracking-[0.3em] uppercase"
             onChange={(e) => setCode(cleanPassCodeInput(e.target.value))}
           />
+          {passCodeProblem(code) && (
+            <p role="alert" className="text-sm text-destructive">
+              {passCodeProblem(code) === "chars" ? tCode("chars") : tCode("length")}
+            </p>
+          )}
           <Button type="submit" disabled={busy || !isValidPassCode(code)}>
             {t("saveCode")}
           </Button>

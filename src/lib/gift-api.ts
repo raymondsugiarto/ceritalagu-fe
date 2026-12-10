@@ -99,6 +99,15 @@ export function isValidPassCode(code: string): boolean {
   return PASS_CODE_PATTERN.test(code);
 }
 
+/**
+ * Why a typed pass code cannot be saved, for the message under the input. Null when the code is empty
+ * or valid. The input keeps O, I, 0 and 1 (they are letters and digits), so they are reported here.
+ */
+export function passCodeProblem(code: string): "chars" | "length" | null {
+  if (code.length === 0 || isValidPassCode(code)) return null;
+  return /[OI01]/.test(code) ? "chars" : "length";
+}
+
 /** Cleans typed input: uppercase, letters and digits only, at most 5 characters. */
 export function cleanPassCodeInput(raw: string): string {
   return raw.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5);

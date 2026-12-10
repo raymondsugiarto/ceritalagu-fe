@@ -7,13 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useApiError } from "@/hooks/use-api-error";
 import { ApiError } from "@/lib/api";
-import { cleanPassCodeInput, giftApi, isValidPassCode, type GiftSongOutput } from "@/lib/gift-api";
+import { cleanPassCodeInput, giftApi, isValidPassCode, passCodeProblem, type GiftSongOutput } from "@/lib/gift-api";
 
 type Phase = "loading" | "code" | "ready" | "notFound";
 
 /** Recipient page: enter the pass code, then play the full song and read its lyrics. */
 export function GiftView({ token }: { token: string }) {
   const t = useTranslations("gift.recipient");
+  const tCode = useTranslations("gift.passCodeError");
   const { errorText } = useApiError();
   const [phase, setPhase] = React.useState<Phase>("loading");
   const [song, setSong] = React.useState<GiftSongOutput | null>(null);
@@ -83,6 +84,11 @@ export function GiftView({ token }: { token: string }) {
             className="font-mono text-lg tracking-[0.3em] uppercase"
             onChange={(e) => setCode(cleanPassCodeInput(e.target.value))}
           />
+          {passCodeProblem(code) && (
+            <p role="alert" className="text-sm text-destructive">
+              {passCodeProblem(code) === "chars" ? tCode("chars") : tCode("length")}
+            </p>
+          )}
           {error && (
             <p role="alert" className="text-sm text-destructive">
               {error}
