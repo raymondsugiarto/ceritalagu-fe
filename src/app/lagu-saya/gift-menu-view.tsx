@@ -10,6 +10,7 @@ import { useApiError } from "@/hooks/use-api-error";
 import { useCustomer } from "@/hooks/use-customer";
 import { useGiftAnimations } from "@/lib/use-gift-animations";
 import { AnimationPicker } from "@/components/gift/animation-picker";
+import { WhatsAppShare } from "@/components/gift/whatsapp-share";
 import {
   cleanPassCodeInput,
   passCodeProblem,
@@ -43,20 +44,21 @@ export function GiftMenuView() {
 
   // Replace one row's gift after a create, code change or revoke.
   function updateGift(songId: string, gift: GiftOutput) {
-    setRows((prev) =>
-      prev?.map((r) =>
-        r.songId === songId
-          ? {
-              ...r,
-              hasGift: true,
-              giftId: gift.id,
-              linkPath: gift.link_path,
-              status: gift.status,
-              hasPassCode: gift.has_pass_code,
-              openedCount: gift.opened_count,
-            }
-          : r,
-      ) ?? prev,
+    setRows(
+      (prev) =>
+        prev?.map((r) =>
+          r.songId === songId
+            ? {
+                ...r,
+                hasGift: true,
+                giftId: gift.id,
+                linkPath: gift.link_path,
+                status: gift.status,
+                hasPassCode: gift.has_pass_code,
+                openedCount: gift.opened_count,
+              }
+            : r,
+        ) ?? prev,
     );
   }
 
@@ -145,16 +147,16 @@ function GiftRowCard({
           <p className="text-sm text-muted-foreground">{t("paidOn", { date: paidOn })}</p>
         </div>
         <span className="text-sm font-medium">
-          {!row.hasGift
-            ? t("statusNone")
-            : active
-              ? t("statusActive")
-              : t("statusRevoked")}
+          {!row.hasGift ? t("statusNone") : active ? t("statusActive") : t("statusRevoked")}
         </span>
       </div>
 
       {!row.hasGift && (
-        <Button disabled={busy} onClick={() => run(() => giftApi.create(row.songId))} className="w-fit">
+        <Button
+          disabled={busy}
+          onClick={() => run(() => giftApi.create(row.songId))}
+          className="w-fit"
+        >
           {t("create")}
         </Button>
       )}
@@ -163,7 +165,7 @@ function GiftRowCard({
         <div className="flex flex-col gap-3">
           {row.hasPassCode ? (
             <>
-              <p className="break-all rounded-lg bg-muted px-3 py-2 font-mono text-sm">{link}</p>
+              <p className="rounded-lg bg-muted px-3 py-2 font-mono text-sm break-all">{link}</p>
               <div className="flex flex-wrap items-center gap-3">
                 <Button
                   variant="outline"
@@ -178,6 +180,7 @@ function GiftRowCard({
                   {t("openedCount", { count: row.openedCount })}
                 </p>
               </div>
+              <WhatsAppShare link={link} />
             </>
           ) : (
             <p className="text-sm text-muted-foreground">{t("noCodeYet")}</p>

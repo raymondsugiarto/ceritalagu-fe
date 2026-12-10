@@ -1589,7 +1589,8 @@
       "loading": "Loading…",
       "notFound": "This gift was not found or has been revoked.",
       "download": "Download MP3",
-      "lyrics": "Lyrics"
+      "lyrics": "Lyrics",
+      "reveal": "Open"
     },
     "panel": {
       "signInPrompt": "Sign in to send this song as a gift.",
