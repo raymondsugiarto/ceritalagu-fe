@@ -9,8 +9,19 @@ import { useApiError } from "@/hooks/use-api-error";
 import { useCustomer } from "@/hooks/use-customer";
 import { cleanPassCodeInput, giftApi, isValidPassCode, type GiftOutput } from "@/lib/gift-api";
 
+// Demo (sample preview): no API calls, so the admin can show the flow on a sample that is not a customer song.
+const DEMO_GIFT: GiftOutput = {
+  id: "demo",
+  song_id: "demo",
+  token: "demo",
+  link_path: "/gift/demo-link",
+  status: "active",
+  has_pass_code: false,
+  opened_count: 0,
+};
+
 /** Send this paid song as a gift: create the link, then set its pass code. Shown only once unlocked. */
-export function GiftPanel({ songId }: { songId: string }) {
+export function GiftPanel({ songId, demo = false }: { songId: string; demo?: boolean }) {
   const t = useTranslations("gift.panel");
   const { errorText } = useApiError();
   const { state } = useCustomer();
@@ -20,8 +31,8 @@ export function GiftPanel({ songId }: { songId: string }) {
   const [busy, setBusy] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
 
-  if (state.kind === "loading") return null;
-  if (state.kind === "signed-out") {
+  if (state.kind === "loading" && !demo) return null;
+  if (state.kind === "signed-out" && !demo) {
     return (
       <div className="rounded-2xl border border-border/60 p-4 text-sm">
         <p className="mb-2 text-muted-foreground">{t("signInPrompt")}</p>
@@ -54,7 +65,7 @@ export function GiftPanel({ songId }: { songId: string }) {
   return (
     <div className="flex flex-col gap-3 rounded-2xl border border-border/60 p-4">
       {!gift && (
-        <Button disabled={busy} onClick={() => run(() => giftApi.create(songId))}>
+        <Button disabled={busy} onClick={() => run(() => (demo ? Promise.resolve(DEMO_GIFT) : giftApi.create(songId)))}>
           {busy ? t("sending") : t("send")}
         </Button>
       )}
@@ -65,7 +76,11 @@ export function GiftPanel({ songId }: { songId: string }) {
           onSubmit={(e) => {
             e.preventDefault();
             if (!isValidPassCode(code)) return;
-            run(() => giftApi.setPassCode(gift.id, code));
+            run(() =>
+              demo
+                ? Promise.resolve({ ...gift, has_pass_code: true })
+                : giftApi.setPassCode(gift.id, code),
+            );
           }}
         >
           <h3 className="font-semibold">{t("setCodeTitle")}</h3>
