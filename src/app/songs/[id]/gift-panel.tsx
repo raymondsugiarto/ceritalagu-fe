@@ -7,9 +7,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useApiError } from "@/hooks/use-api-error";
 import { useCustomer } from "@/hooks/use-customer";
-import { cleanPassCodeInput, giftApi, isValidPassCode, passCodeProblem, type GiftOutput } from "@/lib/gift-api";
+import {
+  cleanPassCodeInput,
+  giftApi,
+  isValidPassCode,
+  passCodeProblem,
+  type GiftOutput,
+} from "@/lib/gift-api";
 import { useGiftAnimations } from "@/lib/use-gift-animations";
 import { AnimationPicker } from "@/components/gift/animation-picker";
+import { WhatsAppShare } from "@/components/gift/whatsapp-share";
 
 // Demo (sample preview): no API calls, so the admin can show the flow on a sample that is not a customer song.
 const DEMO_GIFT: GiftOutput = {
@@ -42,7 +49,10 @@ export function GiftPanel({ songId, demo = false }: { songId: string; demo?: boo
     return (
       <div className="rounded-2xl border border-border/60 p-4 text-sm">
         <p className="mb-2 text-muted-foreground">{t("signInPrompt")}</p>
-        <Link href={`/login?next=${encodeURIComponent(`/songs/${songId}`)}`} className="font-medium text-primary">
+        <Link
+          href={`/login?next=${encodeURIComponent(`/songs/${songId}`)}`}
+          className="font-medium text-primary"
+        >
           {t("signIn")}
         </Link>
       </div>
@@ -71,7 +81,10 @@ export function GiftPanel({ songId, demo = false }: { songId: string; demo?: boo
   return (
     <div className="flex flex-col gap-3 rounded-2xl border border-border/60 p-4">
       {!gift && (
-        <Button disabled={busy} onClick={() => run(() => (demo ? Promise.resolve(DEMO_GIFT) : giftApi.create(songId)))}>
+        <Button
+          disabled={busy}
+          onClick={() => run(() => (demo ? Promise.resolve(DEMO_GIFT) : giftApi.create(songId)))}
+        >
           {busy ? t("sending") : t("send")}
         </Button>
       )}
@@ -120,7 +133,7 @@ export function GiftPanel({ songId, demo = false }: { songId: string; demo?: boo
       {gift?.has_pass_code && (
         <div className="flex flex-col gap-2">
           <h3 className="font-semibold">{t("linkTitle")}</h3>
-          <p className="break-all rounded-lg bg-muted px-3 py-2 font-mono text-sm">{link}</p>
+          <p className="rounded-lg bg-muted px-3 py-2 font-mono text-sm break-all">{link}</p>
           <div className="flex flex-wrap items-center gap-3">
             <Button variant="outline" onClick={copyLink}>
               {copied ? t("copied") : t("copy")}
@@ -129,6 +142,7 @@ export function GiftPanel({ songId, demo = false }: { songId: string; demo?: boo
               {t("manage")}
             </Link>
           </div>
+          <WhatsAppShare link={link} />
         </div>
       )}
 

@@ -14,7 +14,8 @@
     },
     "account": {
       "signIn": "Masuk",
-      "signOut": "Keluar"
+      "signOut": "Keluar",
+      "mySongs": "Lagu Saya"
     },
     "other": "Lainnya",
     "voices": {
@@ -1603,7 +1604,12 @@
       "copy": "Salin link",
       "copied": "Tersalin",
       "manage": "Kelola di Gift Saya",
-      "animationLabel": "Animasi pembukaan"
+      "animationLabel": "Animasi pembukaan",
+      "phoneLabel": "Nomor WhatsApp penerima (opsional)",
+      "phonePlaceholder": "08xx atau +62 8xx",
+      "phoneInvalid": "Nomor belum valid. Contoh: 0812 3456 7890.",
+      "whatsapp": "Kirim lewat WhatsApp",
+      "shareText": "Halo! Aku kirim lagu spesial untukmu dari Cerita Lagu. Buka kadonya di sini: {link}\n\nKode sandinya akan aku kirim terpisah ya."
     },
     "menu": {
       "title": "Gift Saya",
