@@ -14,7 +14,8 @@
     },
     "account": {
       "signIn": "Sign in",
-      "signOut": "Sign out"
+      "signOut": "Sign out",
+      "mySongs": "My songs"
     },
     "other": "Other",
     "voices": {
@@ -1603,7 +1604,12 @@
       "copy": "Copy link",
       "copied": "Copied",
       "manage": "Manage in My Gifts",
-      "animationLabel": "Opening animation"
+      "animationLabel": "Opening animation",
+      "phoneLabel": "Recipient's WhatsApp number (optional)",
+      "phonePlaceholder": "08xx or +62 8xx",
+      "phoneInvalid": "Number is not valid. Example: 0812 3456 7890.",
+      "whatsapp": "Send via WhatsApp",
+      "shareText": "Hi! I'm sending you a special song from Cerita Lagu. Open your gift here: {link}\n\nI'll send the pass code separately."
     },
     "menu": {
       "title": "My Gifts",

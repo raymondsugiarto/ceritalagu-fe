@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { LogInIcon, LogOutIcon, UserRoundIcon } from "lucide-react";
+import { LogInIcon, LogOutIcon, MusicIcon, UserRoundIcon } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { useCustomer } from "@/hooks/use-customer";
 import { cn } from "@/lib/utils";
@@ -36,6 +36,13 @@ export function AccountMenu({ className }: { className?: string }) {
         <UserRoundIcon className="size-4 shrink-0" aria-hidden />
         <span className="truncate">{state.customer.email}</span>
       </span>
+      <Link
+        href="/lagu-saya"
+        className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "rounded-full")}
+      >
+        <MusicIcon aria-hidden />
+        {t("mySongs")}
+      </Link>
       <button
         type="button"
         onClick={() => void signOut()}
