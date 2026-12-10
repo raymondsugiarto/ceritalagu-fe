@@ -658,7 +658,30 @@
       "codeExpired": "This code is no longer valid, or there were too many wrong tries. Request a new code.",
       "setupExpired": "Your verification session has ended. Sign in again to get a new code.",
       "sendUnavailable": "We couldn’t send the code yet. Please try again shortly."
-    }
+    },
+    "forgot": {
+      "link": "Forgot password?",
+      "title": "Reset password",
+      "hint": "We'll email you a code, then you choose a new password.",
+      "sendCode": "Send code",
+      "sentNote": "If this email has a password, we have sent a code.",
+      "codeHint": "Enter the 6-digit code we sent to {email}.",
+      "verify": "Continue",
+      "changeEmail": "Change email",
+      "newPassword": "New password",
+      "confirm": "Repeat new password",
+      "hint8": "At least 8 characters.",
+      "save": "Save new password",
+      "passwordMismatch": "Passwords do not match.",
+      "emailInvalid": "Enter a valid email.",
+      "doneTitle": "Password changed",
+      "doneHint": "Sign in with your new password.",
+      "backToSignIn": "Go to sign in",
+      "failedSend": "The code could not be sent. Try again shortly.",
+      "failedVerify": "The code could not be checked. Try again.",
+      "failedSave": "The password could not be saved. Try again."
+    },
+    "forgotLink": "Forgot password?"
   },
   "affiliate": {
     "loading": "Loading…",

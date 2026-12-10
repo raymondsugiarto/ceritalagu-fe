@@ -658,7 +658,30 @@
       "codeExpired": "Kode sudah tidak berlaku atau terlalu banyak kode salah. Minta kode baru.",
       "setupExpired": "Sesi verifikasi sudah berakhir. Masuk lagi untuk menerima kode baru.",
       "sendUnavailable": "Kode belum bisa dikirim. Coba lagi sebentar lagi."
-    }
+    },
+    "forgot": {
+      "link": "Lupa password?",
+      "title": "Atur ulang password",
+      "hint": "Kami kirim kode ke emailmu, lalu kamu buat password baru.",
+      "sendCode": "Kirim kode",
+      "sentNote": "Jika email ini punya password, kode sudah kami kirim.",
+      "codeHint": "Masukkan 6 digit kode yang kami kirim ke {email}.",
+      "verify": "Lanjut",
+      "changeEmail": "Ganti email",
+      "newPassword": "Password baru",
+      "confirm": "Ulangi password baru",
+      "hint8": "Minimal 8 karakter.",
+      "save": "Simpan password baru",
+      "passwordMismatch": "Password belum sama.",
+      "emailInvalid": "Email belum valid.",
+      "doneTitle": "Password sudah diganti",
+      "doneHint": "Silakan masuk dengan password baru.",
+      "backToSignIn": "Ke halaman masuk",
+      "failedSend": "Kode belum bisa dikirim. Coba lagi sebentar lagi.",
+      "failedVerify": "Kode belum bisa dicek. Coba lagi.",
+      "failedSave": "Password belum bisa disimpan. Coba lagi."
+    },
+    "forgotLink": "Lupa password?"
   },
   "affiliate": {
     "loading": "Memuat…",

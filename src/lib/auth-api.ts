@@ -24,6 +24,11 @@ export interface OtpVerifiedOutput {
   expires_in_sec: number;
 }
 
+export interface ResetVerifiedOutput {
+  reset_token: string;
+  expires_in_sec: number;
+}
+
 export interface CustomerOutput {
   id: string;
   name: string;
@@ -58,6 +63,25 @@ export const authApi = {
         noToken,
       ),
     );
+  },
+
+  /** Always answers the same for unknown or passwordless emails, so it reveals nothing about accounts. */
+  async forgotPassword(email: string): Promise<OtpSentOutput> {
+    return unwrap(await api.post<OtpSentOutput>(`${ROOT}/password/forgot`, { email }, noToken));
+  },
+
+  async verifyResetCode(email: string, code: string): Promise<ResetVerifiedOutput> {
+    return unwrap(
+      await api.post<ResetVerifiedOutput>(
+        `${ROOT}/password/forgot/verify`,
+        { email, code },
+        noToken,
+      ),
+    );
+  },
+
+  async resetPassword(resetToken: string, password: string): Promise<void> {
+    await api.post(`${ROOT}/password/reset`, { reset_token: resetToken, password }, noToken);
   },
 
   async login(email: string, password: string): Promise<CustomerOutput> {
