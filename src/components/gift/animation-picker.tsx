@@ -3,6 +3,7 @@
 import { Gift, Heart, Mail, Sparkles, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { GiftAnimation } from "@/lib/gift-api";
+import { AnimationSimulator } from "./animation-simulator";
 
 // Icons for the animations the recipient sees. Unknown codes fall back to a sparkle.
 const ICONS: Record<string, LucideIcon> = {
@@ -25,6 +26,7 @@ export function AnimationPicker({
   onChange: (code: string) => void;
   disabled?: boolean;
 }) {
+  const selectedName = options.find((o) => o.code === value)?.name ?? value;
   return (
     <div className="flex flex-col gap-2">
       <span className="text-sm font-medium">{label}</span>
@@ -53,6 +55,13 @@ export function AnimationPicker({
           );
         })}
       </div>
+      {value && (
+        <div className="mt-1 flex flex-col gap-2">
+          <span className="text-xs text-muted-foreground">Simulasi: {selectedName}</span>
+          {/* key remounts the simulator when the choice changes, so the new animation plays from the start */}
+          <AnimationSimulator key={value} animation={value} label={`Simulasi ${selectedName}`} />
+        </div>
+      )}
     </div>
   );
 }
